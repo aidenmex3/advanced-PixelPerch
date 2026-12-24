@@ -7,6 +7,13 @@ program of about 3 MB, no framework, no web view. The
 and what to watch out for. Keep it true: when you change something described
 here, change it here too.
 
+## This fork's panes
+
+The `panes` branch differs from what "Decisions already made" says about Start,
+Search and dock flyouts: the dock opens windows of its own (`src/pane/`,
+`src/app/pane_host.rs`) for Start and search, hardware controls, calendar and
+notifications. It has been type-checked for Windows, but not yet run there.
+
 ## Commands
 
 ```powershell
