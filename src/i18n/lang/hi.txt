@@ -452,7 +452,6 @@ Show notifications	सूचनाएँ दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
 Shown beside the time; Windows means your short date	समय के पास दिखती है; Windows यानी आपकी छोटी तारीख
-Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side	किनारा
 Sign-in options	साइन-इन विकल्प
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	यह आपकी स
 The backup couldn't be saved.	बैकअप सहेजा नहीं जा सका।
 This is no PixelPerch backup, or it is damaged.	यह PixelPerch का बैकअप नहीं है, या यह खराब है।
 The backup couldn't be restored. Nothing was changed.	बैकअप पुनर्स्थापित नहीं हो सका। कुछ भी नहीं बदला गया।
+Bluetooth battery	Bluetooth बैटरी
+Off: Windows' own Start	बंद: Windows का अपना स्टार्ट
+The connected device's battery, in the Music tab	कनेक्ट किए गए डिवाइस की बैटरी, संगीत टैब में
+Windows key opens the Start pane	Windows कुंजी स्टार्ट पैन खोलती है
+Shows when it's muted or in use; a click mutes or unmutes it	म्यूट या उपयोग में होने पर दिखता है; क्लिक से म्यूट या अनम्यूट होता है

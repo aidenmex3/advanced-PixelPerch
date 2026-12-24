@@ -452,7 +452,6 @@ Show notifications	显示通知
 Show tray icon	显示托盘图标
 Showers	阵雨
 Shown beside the time; Windows means your short date	显示在时间旁边；Windows 即您的短日期格式
-Shows when it's muted or in use; a click opens its settings	麦克风静音或使用中时显示，单击可打开麦克风设置
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side	位置
 Sign-in options	登录选项
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	这会替换你的设�
 The backup couldn't be saved.	无法保存备份。
 This is no PixelPerch backup, or it is damaged.	这不是 PixelPerch 备份，或者文件已损坏。
 The backup couldn't be restored. Nothing was changed.	无法恢复备份。没有任何更改。
+Bluetooth battery	蓝牙电量
+Off: Windows' own Start	关闭：使用 Windows 自带的开始菜单
+The connected device's battery, in the Music tab	在“音乐”标签页中显示已连接设备的电量
+Windows key opens the Start pane	Windows 键打开开始面板
+Shows when it's muted or in use; a click mutes or unmutes it	静音或使用中时显示；单击可静音或取消静音

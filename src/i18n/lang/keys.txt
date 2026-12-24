@@ -45,6 +45,7 @@ Behaviour
 Black
 Bluetooth
 Bluetooth and devices
+Bluetooth battery
 Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
@@ -378,6 +379,7 @@ Notifications: set up
 Ocean
 Of the words in the island, the dock and Settings
 Off
+Off: Windows' own Start
 Off: nothing is counted. It never leaves your PC.
 Off: the Windows key still opens Start
 Office couldn't be started
@@ -515,7 +517,7 @@ Show tray icon
 Showers
 Shown beside the time; Windows means your short date
 Shown when you have more than one; a click switches
-Shows when it's muted or in use; a click opens its settings
+Shows when it's muted or in use; a click mutes or unmutes it
 Shrink to a thin line so it never covers tabs
 Side
 Sign-in options
@@ -576,6 +578,7 @@ The backup couldn't be restored. Nothing was changed.
 The backup couldn't be saved.
 The clipboard has no link or program path.
 The closed island stays a thin line; hover it to see the music
+The connected device's battery, in the Music tab
 The dock sits in the middle of this edge
 The last ones show here
 The link didn't answer: check the internet connection, or copy it again.
@@ -706,6 +709,7 @@ Windows go under the dock
 Windows has no support for this file's format
 Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
 Windows kept {} on
+Windows key opens the Start pane
 Windows notifications in the island
 Windows refused the change
 Windows refused the change ({})

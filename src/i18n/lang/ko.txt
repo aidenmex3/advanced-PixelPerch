@@ -452,7 +452,6 @@ Show notifications	알림 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
 Shown beside the time; Windows means your short date	시간 옆에 표시됩니다. Windows는 간단한 날짜 형식입니다
-Shows when it's muted or in use; a click opens its settings	마이크가 음소거 상태이거나 사용 중일 때 표시됩니다. 클릭하면 마이크 설정이 열립니다
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side	위치
 Sign-in options	로그인 옵션
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	지금의 설정, 메�
 The backup couldn't be saved.	백업을 저장하지 못했습니다.
 This is no PixelPerch backup, or it is damaged.	PixelPerch 백업이 아니거나 손상된 파일입니다.
 The backup couldn't be restored. Nothing was changed.	백업을 복원하지 못했습니다. 바뀐 것은 없습니다.
+Bluetooth battery	Bluetooth 배터리
+Off: Windows' own Start	끔: Windows 기본 시작 메뉴
+The connected device's battery, in the Music tab	연결된 장치의 배터리를 음악 탭에 표시
+Windows key opens the Start pane	Windows 키로 시작 창 열기
+Shows when it's muted or in use; a click mutes or unmutes it	음소거 또는 사용 중일 때 표시되며, 클릭하면 음소거를 전환합니다

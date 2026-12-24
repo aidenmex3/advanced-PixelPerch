@@ -44,6 +44,16 @@ pub const WM_APP_FRAME: u32 = WM_APP + 15;
 /// Drawing failed because the graphics device is gone (#189).
 pub const WM_APP_GPU_LOST: u32 = WM_APP + 16;
 
+/// What a dock button asks for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DockOpen {
+    Controls,
+    Calendar,
+    Notifications,
+    Start,
+    Search,
+}
+
 #[derive(Debug)]
 pub enum AppEvent {
     ConfigChanged,
@@ -99,8 +109,8 @@ pub enum AppEvent {
     Controls(crate::controls::service::ControlsState),
     /// A command picked from the dock's own menu (as from the tray icon's).
     Run(crate::window::tray::TrayCommand),
-    /// The dock's battery was clicked: open the notch's Quick Controls.
-    OpenControls,
+    /// A dock button was clicked: open its pane.
+    OpenAtDock(DockOpen),
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
     /// A file was loaded for the preview.

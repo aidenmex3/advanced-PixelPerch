@@ -616,12 +616,41 @@ impl MusicPanel {
     }
 }
 
+/// The connected Bluetooth device and its battery, as last read.
+static BT: std::sync::Mutex<Option<(String, u8)>> = std::sync::Mutex::new(None);
+
+/// Reads it again on a thread (Bluetooth is slow to ask); shown from the
+/// next drawing on.
+fn read_bt_battery(wanted: bool) {
+    if !wanted {
+        if let Ok(mut b) = BT.lock() {
+            *b = None;
+        }
+        return;
+    }
+    crate::net::spawn("bt-battery", || {
+        use crate::controls::bluetooth;
+        let found = bluetooth::connected().and_then(|(name, address)| Some((name, bluetooth::battery_of(&address)?)));
+        if let Ok(mut b) = BT.lock() {
+            *b = found;
+        }
+    });
+}
+
+fn draw_bt_battery(p: &mut Painter, area: RectF) {
+    let Some((name, pct)) = BT.lock().ok().and_then(|b| b.clone()) else { return };
+    let color = p.theme.subtext;
+    let st = crate::ui::painter::TextStyle { size: 11.0, color, align: crate::ui::painter::Align::Right, ..Default::default() };
+    p.text(&format!("{name}  {pct}%"), RectF { h: 16.0, ..area }, &st);
+}
+
 impl Panel for MusicPanel {
     fn id(&self) -> PanelId {
         PanelId::Music
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        read_bt_battery(ctx.cfg.music.bt_battery);
         if self.snap.is_none() {
             self.places = empty::places(ctx.dev, &ctx.cfg.music.player, ctx.cfg.taskbar.pinned.as_deref().unwrap_or_default(), ctx.cfg.music.icons_only);
         }
@@ -638,8 +667,17 @@ impl Panel for MusicPanel {
         let Some(s) = self.snap.clone() else {
             self.volume_bar = None;
             self.over_volume = false;
-            return empty::draw(p, area, self.last.as_ref(), &self.places, &mut self.brands, hits);
+            empty::draw(p, area, self.last.as_ref(), &self.places, &mut self.brands, hits);
+            draw_bt_battery(p, area);
+            // For players that don't tell Windows what they play.
+            for (i, (glyph, a)) in [('\u{E892}', MusicAction::Prev), ('\u{E768}', MusicAction::PlayPause), ('\u{E893}', MusicAction::Next)].into_iter().enumerate() {
+                let r = RectF { x: area.x + area.w - 108.0 + i as f32 * 36.0, y: area.y + area.h - 32.0, w: 32.0, h: 28.0 };
+                p.icon(glyph, r, 13.0, theme.text);
+                hits.push(HitRegion { rect: r, action: Action::Music(a), drag: false });
+            }
+            return;
         };
+        draw_bt_battery(p, area);
         let accent = self.accent(theme.accent);
         let now = now_ms();
         let key = (s.title.clone(), s.artist.clone());

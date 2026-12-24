@@ -503,7 +503,6 @@ Show notifications	הצג הודעות
 Show tray icon	הצג סמל במגש המערכת
 Showers	ממטרים
 Shown when you have more than one; a click switches	מוצגת כשיש יותר משפה אחת; לחיצה מחליפה
-Shows when it's muted or in use; a click opens its settings	מוצג כשהוא מושתק או בשימוש; לחיצה פותחת את ההגדרות שלו
 Shrink to a thin line so it never covers tabs	התכווץ לקו דק כדי לא להסתיר כרטיסיות
 Side	צד
 Sign-in options	אפשרויות כניסה
@@ -771,3 +770,8 @@ This replaces your settings, notes, tasks and reminders.	הפעולה מחליפ
 The backup couldn't be saved.	לא ניתן היה לשמור את הגיבוי.
 This is no PixelPerch backup, or it is damaged.	זה אינו גיבוי של PixelPerch, או שהוא פגום.
 The backup couldn't be restored. Nothing was changed.	לא ניתן היה לשחזר את הגיבוי. דבר לא השתנה.
+Bluetooth battery	סוללת Bluetooth
+Off: Windows' own Start	כבוי: תפריט התחל של Windows
+The connected device's battery, in the Music tab	הסוללה של המכשיר המחובר, בלשונית המוזיקה
+Windows key opens the Start pane	מקש Windows פותח את חלונית ההתחלה
+Shows when it's muted or in use; a click mutes or unmutes it	מוצג כשהוא מושתק או בשימוש; לחיצה משתיקה או מבטלת השתקה

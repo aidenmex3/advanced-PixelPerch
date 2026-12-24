@@ -1,0 +1,205 @@
+//! Dedicated flyout panes beside the dock: Start, Settings, Hardware,
+//! Calendar and Notifications. Each is a window of its own; the island is
+//! left where it is. The app draws into it and handles its input
+//! (`app/pane_host.rs`).
+
+pub mod start;
+pub mod winkey;
+
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::WindowsAndMessaging::{
+    CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW, IDC_ARROW, LoadCursorW, PostMessageW,
+    RegisterClassExW, SetWindowLongPtrW, WA_INACTIVE, WM_ACTIVATE, WM_APP, WM_CLOSE, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP,
+    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+};
+use windows::core::{BOOL, PCWSTR, Result, w};
+
+use crate::config::Theme;
+use crate::layout::RectI;
+use crate::monitors::MonitorInfo;
+use crate::render::device::RenderDevice;
+use crate::render::island::IslandVisual;
+use crate::taskbar::geometry::{self, Side};
+use crate::ui::hit::{Action, HitRegion};
+
+const CLASS: PCWSTR = w!("PixelPerchPane");
+/// The pane lost the focus, or was asked to close.
+pub const WM_PANE_CLOSE: u32 = WM_APP + 90;
+const RADIUS: f32 = 18.0;
+const GAP: f32 = 10.0;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum PaneKind {
+    Start,
+    Hardware,
+    Calendar,
+    Notifications,
+}
+
+impl PaneKind {
+    /// The size asked for (DIP).
+    pub fn size(self) -> (f32, f32) {
+        match self {
+            PaneKind::Start => (600.0, 620.0),
+            PaneKind::Hardware => (420.0, 700.0),
+            PaneKind::Calendar => (600.0, 420.0),
+            PaneKind::Notifications => (400.0, 520.0),
+        }
+    }
+}
+
+/// Where a pane goes: beside the dock along the screen edge nearest the
+/// pointer, `bar` DIP thick. Returns the rectangle in physical pixels.
+pub fn place(screen: RectI, scale: f32, at: (i32, i32), bar: f32, size: (f32, f32), centred: bool) -> RectI {
+    let px = |d: f32| (d * scale).round() as i32;
+    let (x, y) = at;
+    let near = [(screen.bottom - y, Side::Bottom), (y - screen.top, Side::Top), (x - screen.left, Side::Left), (screen.right - x, Side::Right)];
+    let side = near.into_iter().min_by_key(|n| n.0).map_or(Side::Bottom, |n| n.1);
+    let (gap, thick) = (px(GAP), px(bar));
+    let w = px(size.0).min(screen.width() - 2 * gap);
+    let room = if side.is_vertical() { screen.height() } else { screen.height() - thick };
+    let h = px(size.1).min(room - 2 * gap);
+    let anchor = match side {
+        Side::Bottom => RectI { left: x, top: screen.bottom - thick, right: x, bottom: screen.bottom },
+        Side::Top => RectI { left: x, top: screen.top, right: x, bottom: screen.top + thick },
+        Side::Left => RectI { left: screen.left, top: y, right: screen.left + thick, bottom: y },
+        Side::Right => RectI { left: screen.right - thick, top: y, right: screen.right, bottom: y },
+    };
+    if centred {
+        geometry::beside(anchor, w, h, screen, gap, side)
+    } else {
+        geometry::flyout_rect(anchor, w, h, screen, gap, side)
+    }
+}
+
+pub struct Pane {
+    pub hwnd: HWND,
+    pub kind: PaneKind,
+    pub visual: IslandVisual,
+    pub scale: f32,
+    /// Its size (DIP).
+    pub size: (f32, f32),
+    pub hits: Vec<HitRegion>,
+    pub dragging: Option<(crate::layout::RectF, Action)>,
+}
+
+impl Pane {
+    /// A hidden pane; `app` is the window whose `App` handles its input.
+    pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, mon: &MonitorInfo, at: (i32, i32), bar: f32, app: HWND) -> Result<Pane> {
+        register_class();
+        let s = mon.scale;
+        let r = place(mon.rect, s, at, bar, kind.size(), kind != PaneKind::Start);
+        let (w, h) = (r.width(), r.height());
+        let hwnd = unsafe {
+            CreateWindowExW(
+                WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP,
+                CLASS,
+                w!("PixelPerch pane"),
+                WS_POPUP,
+                r.left,
+                r.top,
+                w,
+                h,
+                None,
+                None,
+                Some(GetModuleHandleW(None)?.into()),
+                None,
+            )?
+        };
+        unsafe {
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, app.0 as isize);
+            let on = BOOL(1);
+            let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, (&on as *const BOOL).cast(), size_of::<BOOL>() as u32);
+        }
+        let built = (|| {
+            let mut visual = IslandVisual::new(dev, hwnd)?;
+            visual.set_theme(theme)?;
+            visual.resize_content(dev, w as f32, h as f32)?;
+            let size = windows::Foundation::Numerics::Vector2 { x: w as f32, y: h as f32 };
+            visual.set_shape(size, Default::default(), RADIUS * s, None, 0.0, false)?;
+            Ok::<_, windows::core::Error>(visual)
+        })();
+        match built {
+            Ok(visual) => Ok(Pane { hwnd, kind, visual, scale: s, size: (w as f32 / s, h as f32 / s), hits: Vec::new(), dragging: None }),
+            Err(e) => {
+                unsafe {
+                    let _ = DestroyWindow(hwnd);
+                }
+                Err(e)
+            }
+        }
+    }
+
+    pub fn corner(&self) -> f32 {
+        RADIUS * self.scale
+    }
+
+    /// A client point (physical px) in DIP, as what is drawn counts it.
+    pub fn to_dip(&self, x: i32, y: i32) -> (f32, f32) {
+        let x = x as f32 / self.scale;
+        (if crate::i18n::rtl() { self.size.0 - x } else { x }, y as f32 / self.scale)
+    }
+}
+
+impl Drop for Pane {
+    fn drop(&mut self) {
+        unsafe {
+            SetWindowLongPtrW(self.hwnd, GWLP_USERDATA, 0);
+            let _ = DestroyWindow(self.hwnd);
+        }
+    }
+}
+
+fn register_class() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| unsafe {
+        let Ok(instance) = GetModuleHandleW(None) else { return };
+        let wc = WNDCLASSEXW {
+            cbSize: size_of::<WNDCLASSEXW>() as u32,
+            lpfnWndProc: Some(wndproc),
+            hInstance: instance.into(),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+            lpszClassName: CLASS,
+            ..Default::default()
+        };
+        RegisterClassExW(&wc);
+    });
+}
+
+unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    unsafe {
+        let post_close = || {
+            let _ = PostMessageW(Some(hwnd), WM_PANE_CLOSE, WPARAM(0), LPARAM(0));
+        };
+        if msg == WM_CLOSE || (msg == WM_ACTIVATE && (wp.0 & 0xFFFF) as u32 == WA_INACTIVE) {
+            post_close();
+            return LRESULT(0);
+        }
+        let app = HWND(GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut _);
+        if !app.is_invalid() {
+            match crate::window::overlay::with_app(app, |a| a.pane_message(hwnd, msg, wp, lp)) {
+                Some(Some(r)) => return r,
+                // The app is busy: close a moment later.
+                None if msg == WM_PANE_CLOSE => post_close(),
+                _ => {}
+            }
+        }
+        DefWindowProcW(hwnd, msg, wp, lp)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn panes_stay_on_screen_and_clear_of_the_dock() {
+        let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+        for at in [(5, 1060), (960, 1060), (1915, 1060)] {
+            let r = place(screen, 1.0, at, 54.0, PaneKind::Start.size(), false);
+            assert!(r.left >= 0 && r.right <= 1920 && r.top >= 0 && r.bottom <= 1026, "{r:?}");
+        }
+    }
+}

@@ -43,6 +43,8 @@ pub enum ControlAction {
     NightLight(bool),
     Hotspot(bool),
     Nearby(bool),
+    /// Lets apps use the camera, or not.
+    Camera(bool),
     EnergySaver(bool),
     LiveCaptions(bool),
     /// Open a Windows page or flyout.
@@ -77,6 +79,10 @@ pub struct ControlsState {
     /// The apps playing sound, each with its own level.
     pub apps: Vec<AppVolume>,
     pub mic_muted: Option<bool>,
+    /// Whether apps may use the camera.
+    pub camera: Option<bool>,
+    /// Whether spatial sound is on; None where it isn't offered.
+    pub spatial: Option<bool>,
     /// The chosen screen's brightness.
     pub brightness: Option<f32>,
     /// The screen the brightness slider changes, and how many can change.
@@ -121,7 +127,7 @@ pub fn coalesce(actions: Vec<ControlAction>) -> Vec<ControlAction> {
         let same = |b: &A| discriminant(&a) == discriminant(b);
         let switch = matches!(
             a,
-            A::SpeakerMute(_) | A::MicMute(_) | A::Wifi(_) | A::Bluetooth(_) | A::Airplane(_) | A::NightLight(_)
+            A::SpeakerMute(_) | A::MicMute(_) | A::Camera(_) | A::Wifi(_) | A::Bluetooth(_) | A::Airplane(_) | A::NightLight(_)
                 | A::Hotspot(_) | A::Nearby(_) | A::EnergySaver(_) | A::LiveCaptions(_)
         );
         if let A::AppVolume(key, _) = &a {
@@ -444,6 +450,7 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
         ControlAction::AppVolume(key, v) => win(audio()?.set_app_volume(key, *v)),
         ControlAction::AppMute(key, on) => win(audio()?.set_app_mute(key, *on)),
         ControlAction::SpeakerMute(m) => win(audio()?.set_speaker_mute(*m)),
+        ControlAction::Camera(on) => super::privacy::set_camera(*on),
         ControlAction::MicMute(m) => win(audio()?.set_mic_mute(*m)),
         ControlAction::OutputDevice(id) => match set_default_output(id) {
             Support::Available(()) => Ok(()),
@@ -573,6 +580,8 @@ fn read(d: &mut Devices, answered: u64, error: Option<String>) -> ControlsState 
         outputs: d.audio.as_ref().map(|a| a.list_outputs()).unwrap_or_default(),
         apps: d.audio.as_ref().map(|a| a.apps()).unwrap_or_default(),
         mic_muted: d.audio.as_ref().and_then(|a| a.mic_muted()),
+        camera: super::privacy::camera_allowed(),
+        spatial: super::privacy::spatial_on(),
         brightness: d.brightness,
         screen: d.display.chosen(),
         screens: d.display.screens().len(),

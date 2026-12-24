@@ -29,6 +29,7 @@ mod setup;
 mod store;
 mod support;
 mod taskbar;
+mod pane;
 mod popups;
 mod presence;
 mod preview;

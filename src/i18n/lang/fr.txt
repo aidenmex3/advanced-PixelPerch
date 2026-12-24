@@ -452,7 +452,6 @@ Show notifications	Afficher les notifications
 Show tray icon	Afficher l'icône de notification
 Showers	Averses
 Shown beside the time; Windows means your short date	Affichée à côté de l'heure ; Windows est votre date courte
-Shows when it's muted or in use; a click opens its settings	Visible si le micro est coupé ou utilisé. Cliquez pour ouvrir ses paramètres
 Shrink to a thin line so it never covers tabs	Se réduit à une fine ligne pour ne jamais masquer les onglets
 Side	Côté
 Sign-in options	Options de connexion
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	Cela remplace vos param
 The backup couldn't be saved.	La sauvegarde n’a pas pu être enregistrée.
 This is no PixelPerch backup, or it is damaged.	Ce n’est pas une sauvegarde PixelPerch, ou elle est endommagée.
 The backup couldn't be restored. Nothing was changed.	La sauvegarde n’a pas pu être restaurée. Rien n’a été modifié.
+Bluetooth battery	Batterie Bluetooth
+Off: Windows' own Start	Désactivé : le menu Démarrer de Windows
+The connected device's battery, in the Music tab	La batterie de l’appareil connecté, dans l’onglet Musique
+Windows key opens the Start pane	La touche Windows ouvre le volet Démarrer
+Shows when it's muted or in use; a click mutes or unmutes it	Visible quand il est coupé ou utilisé ; un clic le coupe ou le réactive

@@ -452,7 +452,6 @@ Show notifications	顯示通知
 Show tray icon	顯示系統匣圖示
 Showers	陣雨
 Shown beside the time; Windows means your short date	顯示在時間旁邊；Windows 即你的短日期格式
-Shows when it's muted or in use; a click opens its settings	麥克風靜音或使用中時顯示，按一下可開啟麥克風設定
 Shrink to a thin line so it never covers tabs	縮成細線，避免遮擋索引標籤
 Side	位置
 Sign-in options	登入選項
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	這會替換你的設�
 The backup couldn't be saved.	無法儲存備份。
 This is no PixelPerch backup, or it is damaged.	這不是 PixelPerch 備份，或者檔案已損壞。
 The backup couldn't be restored. Nothing was changed.	無法還原備份。沒有任何更改。
+Bluetooth battery	藍牙電量
+Off: Windows' own Start	關閉：使用 Windows 內建的開始功能表
+The connected device's battery, in the Music tab	在「音樂」分頁中顯示已連線裝置的電量
+Windows key opens the Start pane	Windows 鍵開啟開始面板
+Shows when it's muted or in use; a click mutes or unmutes it	靜音或使用中時顯示；按一下可靜音或取消靜音

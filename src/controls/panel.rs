@@ -18,6 +18,8 @@ use crate::panels::{Ctx, Panel, PanelId};
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
+mod tall;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Slider {
     Volume,
@@ -36,10 +38,13 @@ pub enum TileId {
     LiveCaptions,
     NightLight,
     Hotspot,
+    Location,
     Nearby,
     Cast,
     Project,
     Mic,
+    Camera,
+    Spatial,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -63,6 +68,9 @@ pub enum CtlAction {
     More(TileId),
     Page(usize),
     Settings,
+    /// The pane's tile editing, and one change to the tiles.
+    Edit,
+    Arrange(TileId, i8),
     /// Back from an in-island page to the tiles.
     Back,
     Rescan,
@@ -396,10 +404,13 @@ pub fn tiles(st: &ControlsState) -> Vec<TileSpec> {
         t(TileId::LiveCaptions, '\u{ED1E}', tr("Live captions"), switch(Some(st.live_captions)), TileKind::Switch),
         t(TileId::NightLight, '\u{E708}', tr("Night light"), switch(st.night_light), TileKind::Switch),
         t(TileId::Hotspot, '\u{E704}', tr("Mobile hotspot"), switch(st.hotspot), TileKind::Switch),
+        t(TileId::Location, '\u{E81D}', tr("Location"), TileState::Off, TileKind::Open(false)),
         t(TileId::Nearby, '\u{E72D}', tr("Nearby sharing"), switch(st.nearby), TileKind::Switch),
         t(TileId::Cast, '\u{EC15}', tr("Cast"), TileState::Off, TileKind::Open(true)),
         t(TileId::Project, '\u{EBC6}', tr("Project"), TileState::Off, TileKind::Open(true)),
         t(TileId::Mic, if st.mic_muted == Some(true) { '\u{EC54}' } else { '\u{E720}' }, tr("Microphone"), mic, TileKind::Switch),
+        t(TileId::Camera, '\u{E722}', "Camera", switch(st.camera), TileKind::Switch),
+        t(TileId::Spatial, '\u{E7F6}', if st.spatial == Some(true) { "Spatial: on" } else { "Spatial: off" }, st.spatial.map_or(TileState::Missing, |on| if on { TileState::On } else { TileState::Off }), TileKind::Open(false)),
     ]
 }
 
@@ -425,11 +436,12 @@ fn flip(st: &mut ControlsState, id: TileId) -> Option<ControlAction> {
         TileId::Nearby => ControlAction::Nearby(toggle(&mut st.nearby)?),
         TileId::EnergySaver => ControlAction::EnergySaver(toggle(&mut st.energy_saver)?),
         TileId::Mic => ControlAction::MicMute(toggle(&mut st.mic_muted)?),
+        TileId::Camera => ControlAction::Camera(toggle(&mut st.camera)?),
         TileId::LiveCaptions => {
             st.live_captions = !st.live_captions;
             ControlAction::LiveCaptions(st.live_captions)
         }
-        TileId::Accessibility | TileId::Cast | TileId::Project => return None,
+        TileId::Accessibility | TileId::Cast | TileId::Project | TileId::Location | TileId::Spatial => return None,
     })
 }
 
@@ -481,6 +493,10 @@ fn pages(n: usize) -> usize {
 }
 
 pub struct ControlsPanel {
+    /// Drawn in the dock's tall pane, not the island; its saved tiles.
+    tall: bool,
+    editing: bool,
+    order: Vec<String>,
     service: Option<Service>,
     state: Option<ControlsState>,
     dragging: Option<(Slider, f32)>,
@@ -504,6 +520,9 @@ pub struct ControlsPanel {
 impl ControlsPanel {
     pub fn new() -> Self {
         ControlsPanel {
+            tall: false,
+            editing: false,
+            order: Vec::new(),
             service: None,
             state: None,
             dragging: None,
@@ -1123,6 +1142,9 @@ impl Panel for ControlsPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
+        // Any window but the island is the dock's pane.
+        self.tall = ctx.hwnd != ctx.tx.hwnd();
+        self.order = ctx.cfg.pane.tiles.clone();
         if self.service.is_none() {
             self.service = Some(Service::start(ctx.tx.clone()));
         }
@@ -1139,6 +1161,8 @@ impl Panel for ControlsPanel {
         self.apps_scroll = 0.0;
         self.detail = None;
         self.pending = None;
+        self.editing = false;
+        self.tall = false;
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
@@ -1147,7 +1171,11 @@ impl Panel for ControlsPanel {
             return p.text(tr("Loading controls…"), area, &t);
         };
         if let Some(kind) = self.detail {
+            let area = if self.tall { area.inset(14.0) } else { area };
             return self.draw_detail(p, area, kind, &st, hits);
+        }
+        if self.tall {
+            return self.draw_tall(p, area, &st, hits);
         }
         let left_w = (area.w * 0.42).floor();
         self.left_end_x = area.x + left_w + GAP / 2.0;
@@ -1205,6 +1233,20 @@ impl Panel for ControlsPanel {
                 let Some(st) = &mut self.state else { return false };
                 let Some(a) = flip(st, *id) else { return false };
                 self.act(a);
+                true
+            }
+            CtlAction::More(id @ (TileId::Location | TileId::Spatial)) => {
+                // Windows offers no switch for these; its own pages do.
+                let page = if *id == TileId::Location { "ms-settings:privacy-location" } else { "ms-settings:sound" };
+                self.act(ControlAction::Open(page));
+                false
+            }
+            CtlAction::Edit => {
+                self.editing = !self.editing;
+                true
+            }
+            CtlAction::Arrange(id, by) => {
+                self.arrange(*id, *by);
                 true
             }
             CtlAction::More(id) => {
@@ -1410,7 +1452,7 @@ mod tests {
     }
 
     #[test]
-    fn tiles_follow_windows_order_on_two_pages_without_power_mode() {
+    fn tiles_follow_windows_order_then_the_added_ones() {
         let t = tiles(&state());
         let ids: Vec<TileId> = t.iter().map(|t| t.id).collect();
         assert_eq!(
@@ -1424,13 +1466,16 @@ mod tests {
                 TileId::LiveCaptions,
                 TileId::NightLight,
                 TileId::Hotspot,
+                TileId::Location,
                 TileId::Nearby,
                 TileId::Cast,
                 TileId::Project,
                 TileId::Mic,
+                TileId::Camera,
+                TileId::Spatial,
             ]
         );
-        assert_eq!(pages(t.len()), 2);
+        assert_eq!(pages(t.len()), 3);
     }
 
     #[test]
@@ -1569,7 +1614,7 @@ mod tests {
         // What there is fills the first places.
         let order = present_first(tiles(c.state.as_ref().unwrap()));
         let ids: Vec<TileId> = order.iter().take(5).map(|t| t.id).collect();
-        assert_eq!(ids, [TileId::Accessibility, TileId::LiveCaptions, TileId::Cast, TileId::Project, TileId::Wifi]);
+        assert_eq!(ids, [TileId::Accessibility, TileId::LiveCaptions, TileId::Location, TileId::Cast, TileId::Project]);
     }
 
     #[test]

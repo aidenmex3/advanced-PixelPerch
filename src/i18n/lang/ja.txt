@@ -452,7 +452,6 @@ Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
 Shown beside the time; Windows means your short date	時刻の横に表示。Windows は短い日付の形式です
-Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
 Sign-in options	サインイン オプション
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	現在の設定、メ�
 The backup couldn't be saved.	バックアップを保存できませんでした。
 This is no PixelPerch backup, or it is damaged.	PixelPerch のバックアップではないか、壊れています。
 The backup couldn't be restored. Nothing was changed.	バックアップを復元できませんでした。何も変更されていません。
+Bluetooth battery	Bluetooth のバッテリー
+Off: Windows' own Start	オフ: Windows 標準のスタート
+The connected device's battery, in the Music tab	接続中のデバイスのバッテリー残量を［ミュージック］タブに表示
+Windows key opens the Start pane	Windows キーでスタートパネルを開く
+Shows when it's muted or in use; a click mutes or unmutes it	ミュート中や使用中に表示。クリックでミュートを切り替え

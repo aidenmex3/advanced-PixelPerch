@@ -157,6 +157,24 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     }
 }
 
+/// Runs `f` on the app, for another window of ours; None while it is busy.
+pub fn with_app<R>(overlay: HWND, f: impl FnOnce(&mut App) -> R) -> Option<R> {
+    let app = unsafe { GetWindowLongPtrW(overlay, GWLP_USERDATA) } as *mut App;
+    if app.is_null() || BUSY.get() {
+        return None;
+    }
+    BUSY.set(true);
+    // Safety: the box lives until WM_DESTROY, and BUSY keeps this the only borrow.
+    let r = unsafe { f(&mut *app) };
+    BUSY.set(false);
+    if PENDING_DRAIN.replace(false) {
+        unsafe {
+            let _ = windows::Win32::UI::WindowsAndMessaging::PostMessageW(Some(overlay), WM_APP_EVENT, WPARAM(0), LPARAM(0));
+        }
+    }
+    Some(r)
+}
+
 /// Limits the window to `rect` in window pixels, or restores the whole frame.
 pub fn set_region(hwnd: HWND, rect: Option<crate::layout::RectI>) {
     unsafe {

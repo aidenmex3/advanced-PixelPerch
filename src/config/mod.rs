@@ -407,6 +407,8 @@ pub struct MusicCfg {
     pub icons_only: bool,
     /// The time between the cover and the bars on the closed island (#57).
     pub clock: bool,
+    /// Show the connected Bluetooth device's battery in the music tab.
+    pub bt_battery: bool,
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
@@ -694,7 +696,7 @@ pub struct TaskbarCfg {
     pub desktop_line: bool,
     /// The button for Windows' search, after Start.
     pub search: bool,
-    /// The microphone's button; a click opens its settings.
+    /// The microphone's button; a click mutes or unmutes it.
     pub mic: bool,
     /// The network's button; a click shows its speed.
     pub network: bool,
@@ -759,7 +761,7 @@ impl Default for TaskbarCfg {
             desktop: false,
             desktop_line: true,
             search: true,
-            mic: true,
+            mic: false,
             network: true,
             net_speed: false,
             sound: true,
@@ -882,6 +884,24 @@ impl Default for PreviewCfg {
     }
 }
 
+/// The dock's panes.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PaneCfg {
+    /// The Windows key on its own opens our Start pane.
+    pub win_key: bool,
+    /// Apps pinned to Start, by their id.
+    pub pinned: Vec<String>,
+    /// The hardware pane's tiles in order; empty shows all of them.
+    pub tiles: Vec<String>,
+}
+
+impl Default for PaneCfg {
+    fn default() -> Self {
+        PaneCfg { win_key: true, pinned: Vec::new(), tiles: Vec::new() }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SearchCfg {
@@ -937,6 +957,7 @@ pub struct Config {
     pub preview: PreviewCfg,
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
+    pub pane: PaneCfg,
 }
 
 impl Default for Config {
@@ -961,6 +982,7 @@ impl Default for Config {
             preview: PreviewCfg::default(),
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
+            pane: PaneCfg::default(),
         };
         c.add_builtin_themes();
         c

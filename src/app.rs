@@ -5,13 +5,15 @@
 //! In click mode only the visible island takes clicks. The cursor poll
 //! still follows the pointer between monitors.
 
+mod pane_host;
+
 use std::sync::mpsc::Receiver;
 
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Input::Ime::{GCS_COMPSTR, GCS_RESULTSTR, IME_COMPOSITION_STRING, ISC_SHOWUICOMPOSITIONWINDOW, ImmGetCompositionStringW, ImmGetContext, ImmReleaseContext};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_LWIN};
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
@@ -166,6 +168,13 @@ pub struct App {
     window_rect: RectI,
     /// Where the island is heading (physical px).
     target_rect: RectI,
+    /// The dock's open pane, the one closed last, and its Start panel.
+    pane: Option<crate::pane::Pane>,
+    pane_closed: Option<(crate::pane::PaneKind, u64)>,
+    pane_scroll: Option<crate::ui::scroll::ScrollInfo>,
+    start_panel: crate::pane::start::StartPanel,
+    /// Listens for the Windows key on its own.
+    win_key: Option<crate::window::keyhook::KeyHook>,
     /// An interrupted spring also posts a completion. Only the last one can restore the clip.
     shape_animations: usize,
     shrinking: bool,
@@ -523,6 +532,11 @@ impl App {
             dwell: HoverDwell::default(),
             window_rect: RectI::default(),
             target_rect: RectI::default(),
+            pane: None,
+            pane_closed: None,
+            pane_scroll: None,
+            start_panel: crate::pane::start::StartPanel::new(),
+            win_key: None,
             shape_animations: 0,
             shrinking: false,
             area: RectI::default(),
@@ -665,6 +679,13 @@ impl App {
 
     /// Asks Windows for the keys in the settings.
     fn update_hotkeys(&mut self) {
+        // A test's app never hooks the keyboard.
+        let want = !cfg!(test) && self.cfg.current.pane.win_key && self.cfg.current.taskbar.enabled;
+        if !want {
+            self.win_key = None;
+        } else if self.win_key.is_none() {
+            self.win_key = crate::pane::winkey::start(self.hwnd()).map_err(|e| log::debug(&e)).ok();
+        }
         let hwnd = self.hwnd();
         let mut refused = Vec::new();
         for job in JOBS {
@@ -1364,6 +1385,7 @@ impl App {
             self.update_bars();
         }
         self.refresh_rest();
+        self.pane_event(e);
         let popups: Vec<PopupKind> = self.panels.iter_mut().flat_map(|p| p.take_popups()).collect();
         for k in popups {
             self.push_popup(k);
@@ -1381,6 +1403,7 @@ impl App {
         if !allows_island_action(self.paused, self.presence) || self.size == SizeClass::Expanded {
             return;
         }
+        self.close_pane();
         self.tab_slide = TabSlide::default();
         // Reminders behind the one showing come once it is closed again.
         self.waiting.extend(self.popups.clear());
@@ -1444,28 +1467,6 @@ impl App {
         let hwnd = self.tx.hwnd();
         let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
         f(self.panels[self.active].as_mut(), &mut ctx)
-    }
-
-    /// The dock's battery was clicked: the notch's Quick Controls, or
-    /// Windows' own quick settings when the notch can't show them.
-    fn open_controls(&mut self) {
-        let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
-        let can = tab.is_some() && allows_island_action(self.paused, self.presence);
-        let open = self.size == SizeClass::Expanded;
-        match (controls_action(can), tab) {
-            // A second click closes it, like Windows' own quick settings.
-            (ControlsAction::Notch, Some(idx)) if open && self.active == idx => self.collapse(),
-            (ControlsAction::Notch, Some(_)) if open => self.select_tab(PanelId::Controls),
-            (ControlsAction::Notch, Some(idx)) => {
-                // Collapsed: open straight onto the tab (expand opens it).
-                self.active = idx;
-                self.expand();
-                if self.size == SizeClass::Expanded {
-                    self.held_until = Some(unsafe { GetTickCount64() } + DOCK_HOLD_MS);
-                }
-            }
-            _ => crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]),
-        }
     }
 
     /// Show the calendar instead of an empty Music tab.
@@ -1631,8 +1632,11 @@ impl App {
                 }
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
-            AppEvent::OpenControls => self.open_controls(),
-            AppEvent::CloseIsland => self.collapse(),
+            AppEvent::OpenAtDock(what) => self.open_at_dock(what),
+            AppEvent::CloseIsland => {
+                self.close_pane();
+                self.collapse();
+            }
             AppEvent::Tool(n) => {
                 self.on_tool(&n);
                 self.route_to_panels(&AppEvent::Tool(n));
@@ -1834,13 +1838,16 @@ impl App {
         self.refresh_monitor();
         self.apply_visibility();
         self.update_sources();
+        self.update_hotkeys();
         self.redraw();
+        self.draw_pane();
     }
 
     fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
         taskbar::set_paused(paused);
         if paused {
+            self.close_pane();
             self.collapse();
         }
         self.apply_visibility();
@@ -2448,6 +2455,10 @@ impl App {
                 }
                 Some(LRESULT(0))
             }
+            crate::pane::winkey::WM_APP_WINKEY => {
+                self.on_win_key();
+                Some(LRESULT(0))
+            }
             WM_HOTKEY => {
                 match Job::from_id(wparam.0) {
                     Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
@@ -2862,20 +2873,6 @@ fn first_tab(active: usize, music: Option<usize>, calendar: Option<usize>, playi
     }
 }
 
-/// What a click on the dock's battery opens.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum ControlsAction {
-    /// The notch, on its Quick Controls tab.
-    Notch,
-    /// Windows' quick settings (Win+A).
-    WindowsQuickSettings,
-}
-
-/// `notch_can`: the notch has its Quick Controls tab and can open now.
-fn controls_action(notch_can: bool) -> ControlsAction {
-    if notch_can { ControlsAction::Notch } else { ControlsAction::WindowsQuickSettings }
-}
-
 /// The music's colour the island takes (`[music] tint`): closed only, so
 /// the open island's text stays easy to read whatever the colour.
 /// Whether the island is solid: asked for, and closed (open, it stays glass).
@@ -3028,7 +3025,6 @@ mod tests {
         assert!(!allows_island_action(false, Presence::Hidden));
         assert!(!allows_island_action(false, Presence::FullscreenClock));
         assert!(!allows_island_action(true, Presence::Normal));
-        assert_eq!(controls_action(allows_island_action(false, Presence::FullscreenClock)), ControlsAction::WindowsQuickSettings);
     }
 
     #[test]
@@ -3257,8 +3253,6 @@ mod tests {
 
     #[test]
     fn battery_opens_the_notch_tab_or_windows_quick_settings() {
-        assert_eq!(controls_action(true), ControlsAction::Notch);
-        assert_eq!(controls_action(false), ControlsAction::WindowsQuickSettings);
     }
 
     #[test]

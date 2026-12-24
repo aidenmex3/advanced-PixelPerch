@@ -147,7 +147,17 @@ impl MusicService {
             return self.switch();
         }
         let Ok(shown) = self.shared.shown.lock() else { return };
-        let Some(s) = &shown.session else { return };
+        let Some(s) = &shown.session else {
+            // A player Windows doesn't list still hears the media keys.
+            let key = match a {
+                MusicAction::PlayPause => 0xB3,
+                MusicAction::Next => 0xB0,
+                MusicAction::Prev => 0xB1,
+                MusicAction::Seek(_) | MusicAction::Switch => return,
+            };
+            crate::controls::system::send_keys(&[key]);
+            return;
+        };
         let r = match a {
             MusicAction::PlayPause => s.TryTogglePlayPauseAsync().map(drop),
             MusicAction::Next => s.TrySkipNextAsync().map(drop),

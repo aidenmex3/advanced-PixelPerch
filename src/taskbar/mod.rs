@@ -72,7 +72,7 @@ use windows::core::w;
 
 use crate::config::{BatteryOpens, Config, TaskbarCfg, Theme};
 use crate::controls::system::send_keys;
-use crate::events::{AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_APPBAR, WM_APP_NET, WM_APP_NUMBER, WM_APP_PINS, WM_APP_TASKS};
+use crate::events::{AppEvent, DockOpen, EventSender, WM_APP_ANIM_DONE, WM_APP_APPBAR, WM_APP_NET, WM_APP_NUMBER, WM_APP_PINS, WM_APP_TASKS};
 use windows::Win32::UI::Shell::ABN_POSCHANGED;
 use crate::layout::RectI;
 use crate::log;
@@ -1458,6 +1458,9 @@ impl Host {
                 {
                     self.launch_group(&group);
                 }
+                if self.bars[i].hit(x, y) == Some(BarHit::Clock) {
+                    self.tx.send(AppEvent::OpenAtDock(DockOpen::Notifications));
+                }
             }
             // Over the speaker the wheel always turns the volume, as on Windows' bar.
             WM_MOUSEWHEEL if self.cfg.wheel_volume || self.hover.is_some_and(|(_, p)| p == BarHit::Sound) => turn_volume((wp.0 >> 16) as u16 as i16),
@@ -1572,13 +1575,20 @@ fn unheard_of(e: &ShellEvent, known: impl Fn(isize) -> bool) -> Option<isize> {
 fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: bool) {
     let win = VK_LWIN.0;
     match h {
-        BarHit::Start => winwatch::open_start(),
-        BarHit::Search => winwatch::open_search(),
-        BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
+        BarHit::Start => tx.send(AppEvent::OpenAtDock(DockOpen::Start)),
+        BarHit::Search => tx.send(AppEvent::OpenAtDock(DockOpen::Search)),
+        BarHit::Clock => tx.send(AppEvent::OpenAtDock(DockOpen::Calendar)),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
-        BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
+        BarHit::Mic => {
+            if let Ok(audio) = crate::controls::audio::Audio::new()
+                && let Some(muted) = audio.mic_muted()
+                && let Err(e) = audio.set_mic_mute(!muted)
+            {
+                crate::log::debug(&format!("mic mute failed: {e:?}"));
+            }
+        }
         BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
-            BatteryOpens::Island => tx.send(AppEvent::OpenControls),
+            BatteryOpens::Island => tx.send(AppEvent::OpenAtDock(DockOpen::Controls)),
             BatteryOpens::Windows => quick::toggle(quick_was_open),
         },
         BarHit::Task(_) | BarHit::More | BarHit::Tray(_) | BarHit::Chevron | BarHit::Lang | BarHit::Net => {}

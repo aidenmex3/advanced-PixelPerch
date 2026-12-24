@@ -473,7 +473,6 @@ Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
 Shown beside the time; Windows means your short date	Saatin yanında görünür; Windows, kısa tarih biçiminizdir
 Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
-Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
 Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
 Side	Kenar
 Sign-in options	Oturum açma seçenekleri
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	Ayarlarınızın, notla
 The backup couldn't be saved.	Yedek kaydedilemedi.
 This is no PixelPerch backup, or it is damaged.	Bu bir PixelPerch yedeği değil ya da bozuk.
 The backup couldn't be restored. Nothing was changed.	Yedek geri yüklenemedi. Hiçbir şey değiştirilmedi.
+Bluetooth battery	Bluetooth pili
+Off: Windows' own Start	Kapalı: Windows'un kendi Başlat menüsü
+The connected device's battery, in the Music tab	Bağlı cihazın pil düzeyi, Müzik sekmesinde
+Windows key opens the Start pane	Windows tuşu Başlat bölmesini açar
+Shows when it's muted or in use; a click mutes or unmutes it	Sessizdeyken veya kullanımdayken görünür. Tıklamak sesi kapatır veya açar

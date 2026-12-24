@@ -454,7 +454,6 @@ Show notifications	Hiện thông báo
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
 Shown beside the time; Windows means your short date	Hiện cạnh giờ; Windows là dạng ngày ngắn của bạn
-Shows when it's muted or in use; a click opens its settings	Hiện khi micrô bị tắt tiếng hoặc đang được dùng. Nhấp để mở cài đặt micrô
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side	Cạnh
 Sign-in options	Tùy chọn đăng nhập
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	Thao tác này thay th�
 The backup couldn't be saved.	Không thể lưu bản sao lưu.
 This is no PixelPerch backup, or it is damaged.	Đây không phải bản sao lưu của PixelPerch, hoặc tệp đã hỏng.
 The backup couldn't be restored. Nothing was changed.	Không thể khôi phục bản sao lưu. Chưa có gì thay đổi.
+Bluetooth battery	Pin Bluetooth
+Off: Windows' own Start	Tắt: Start của Windows
+The connected device's battery, in the Music tab	Pin của thiết bị đang kết nối, trong thẻ Nhạc
+Windows key opens the Start pane	Phím Windows mở ngăn Start
+Shows when it's muted or in use; a click mutes or unmutes it	Hiện khi tắt tiếng hoặc đang dùng; nhấp để tắt hoặc bật tiếng

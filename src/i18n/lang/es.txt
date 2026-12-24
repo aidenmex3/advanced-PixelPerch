@@ -452,7 +452,6 @@ Show notifications	Mostrar notificaciones
 Show tray icon	Mostrar icono de bandeja
 Showers	Chubascos
 Shown beside the time; Windows means your short date	Se muestra junto a la hora; Windows es tu fecha corta
-Shows when it's muted or in use; a click opens its settings	Aparece si el micrófono está silenciado o en uso. Haz clic para configurarlo
 Shrink to a thin line so it never covers tabs	Reducir a una línea fina para no tapar pestañas
 Side	Lado
 Sign-in options	Opciones de inicio de sesión
@@ -770,3 +769,8 @@ This replaces your settings, notes, tasks and reminders.	Esto reemplaza tu confi
 The backup couldn't be saved.	No se pudo guardar la copia de seguridad.
 This is no PixelPerch backup, or it is damaged.	No es una copia de seguridad de PixelPerch, o está dañada.
 The backup couldn't be restored. Nothing was changed.	No se pudo restaurar la copia de seguridad. No se ha cambiado nada.
+Bluetooth battery	Batería Bluetooth
+Off: Windows' own Start	Desactivado: el Inicio de Windows
+The connected device's battery, in the Music tab	La batería del dispositivo conectado, en la pestaña Música
+Windows key opens the Start pane	La tecla Windows abre el panel de Inicio
+Shows when it's muted or in use; a click mutes or unmutes it	Se muestra si está silenciado o en uso; un clic lo silencia o lo activa
