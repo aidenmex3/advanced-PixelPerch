@@ -70,13 +70,12 @@ impl PaneKind {
     }
 }
 
-/// Where a pane goes: beside the dock along the screen edge nearest the
-/// pointer, `bar` DIP thick. Returns the rectangle in physical pixels.
-pub fn place(screen: RectI, scale: f32, at: (i32, i32), bar: f32, size: (f32, f32), centred: bool) -> RectI {
+/// Where a pane goes: beside the dock on the screen's `side`, `bar` DIP
+/// thick. The side is the dock's own: a button in a corner is as near another
+/// edge. Returns the rectangle in physical pixels.
+pub fn place(screen: RectI, scale: f32, at: (i32, i32), (side, bar): (Side, f32), size: (f32, f32), centred: bool) -> RectI {
     let px = |d: f32| (d * scale).round() as i32;
     let (x, y) = at;
-    let near = [(screen.bottom - y, Side::Bottom), (y - screen.top, Side::Top), (x - screen.left, Side::Left), (screen.right - x, Side::Right)];
-    let side = near.into_iter().min_by_key(|n| n.0).map_or(Side::Bottom, |n| n.1);
     let (gap, thick) = (px(GAP), px(bar));
     let w = px(size.0).min(screen.width() - 2 * gap);
     let room = if side.is_vertical() { screen.height() } else { screen.height() - thick };
@@ -115,13 +114,13 @@ pub struct Pane {
 impl Pane {
     /// A hidden pane; `app` is the window whose `App` handles its input.
     #[allow(clippy::too_many_arguments)]
-    pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, size: (f32, f32), mon: &MonitorInfo, at: (i32, i32), bar: f32, app: HWND) -> Result<Pane> {
+    pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, size: (f32, f32), mon: &MonitorInfo, at: (i32, i32), dock: (Side, f32), app: HWND) -> Result<Pane> {
         register_class();
         let s = mon.scale;
         // Notifications stand at the screen's far side; the rest over what
         // was clicked.
         let at = if kind == PaneKind::Notifications { (if crate::i18n::rtl() { mon.rect.left } else { mon.rect.right }, at.1) } else { at };
-        let r = place(mon.rect, s, at, bar, size, true);
+        let r = place(mon.rect, s, at, dock, size, true);
         let (w, h) = (r.width(), r.height());
         let hwnd = unsafe {
             CreateWindowExW(
@@ -240,9 +239,13 @@ mod tests {
     #[test]
     fn panes_stay_on_screen_and_clear_of_the_dock() {
         let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let size = PaneKind::Start.size(&PaneCfg::default());
+        // The corners are as near a side edge as the dock's.
         for at in [(5, 1060), (960, 1060), (1915, 1060)] {
-            let r = place(screen, 1.0, at, 54.0, PaneKind::Start.size(&PaneCfg::default()), true);
+            let r = place(screen, 1.0, at, (Side::Bottom, 54.0), size, true);
             assert!(r.left >= 0 && r.right <= 1920 && r.top >= 0 && r.bottom <= 1026, "{r:?}");
         }
+        let r = place(screen, 1.0, (20, 1075), (Side::Left, 54.0), size, true);
+        assert!(r.left >= 54 && r.bottom <= 1080, "{r:?}");
     }
 }

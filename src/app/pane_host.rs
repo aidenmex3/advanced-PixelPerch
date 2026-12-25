@@ -18,6 +18,7 @@ use crate::pane::{Pane, PaneKind, WM_PANE_CLOSE, battery, look};
 use crate::panels::{Ctx, Panel, PanelId};
 use crate::ui::hit::{Action, drag_action, hit_test};
 use crate::ui::painter::draw_on;
+use crate::taskbar::geometry;
 
 /// A click on the dock first takes the focus from the pane (closing it); this
 /// long after, the same button doesn't open it again.
@@ -132,9 +133,11 @@ impl App {
         }
         let theme = look::theme(self.cfg.current.active_theme(), &self.cfg.current.pane);
         let mon = crate::monitors::enumerate().into_iter().find(|m| m.rect.contains(at.0, at.1)).unwrap_or_else(|| self.monitor.clone());
-        let bar = self.cfg.current.taskbar.height + self.cfg.current.taskbar.gap;
+        let edge = self.cfg.current.taskbar.edge;
+        let side = crate::taskbar::side().unwrap_or_else(|| geometry::resolve_side(edge, None));
+        let dock = (side, self.cfg.current.taskbar.height + self.cfg.current.taskbar.gap);
         let size = kind.size(&self.cfg.current.pane);
-        match Pane::open(&self.dev, &theme, kind, size, &mon, at, bar, self.hwnd()) {
+        match Pane::open(&self.dev, &theme, kind, size, &mon, at, dock, self.hwnd()) {
             Ok(p) => self.pane = Some(p),
             Err(e) => {
                 crate::log::debug(&format!("pane failed: {e}"));
