@@ -842,3 +842,4 @@ Unpin	Desanclar
 Up time: {}	Tiempo encendido: {}
 What you open often shows up here	Lo que abres a menudo aparece aquí
 Your own colours: the brush button in Start	Tus colores: el botón de pincel en Inicio
+Mobility Center	Centro de movilidad

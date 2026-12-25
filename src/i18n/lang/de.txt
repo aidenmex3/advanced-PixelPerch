@@ -842,3 +842,4 @@ Unpin	Lösen
 Up time: {}	Laufzeit: {}
 What you open often shows up here	Was du oft öffnest, erscheint hier
 Your own colours: the brush button in Start	Eigene Farben: der Pinselknopf in Start
+Mobility Center	Mobilitätscenter

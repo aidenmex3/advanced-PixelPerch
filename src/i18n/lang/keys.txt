@@ -328,6 +328,7 @@ Minimal
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
+Mobility Center
 Mono
 Mono audio
 More Bluetooth settings

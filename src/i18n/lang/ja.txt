@@ -842,3 +842,4 @@ Unpin	ピン留めを外す
 Up time: {}	稼働時間: {}
 What you open often shows up here	よく開くものがここに表示されます
 Your own colours: the brush button in Start	好みの色: スタートの筆ボタン
+Mobility Center	モビリティ センター

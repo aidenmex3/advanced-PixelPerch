@@ -842,3 +842,4 @@ Unpin	अनपिन
 Up time: {}	चालू समय: {}
 What you open often shows up here	जो आप अक्सर खोलते हैं वह यहाँ दिखता है
 Your own colours: the brush button in Start	आपके रंग: स्टार्ट में ब्रश बटन
+Mobility Center	मोबिलिटी सेंटर

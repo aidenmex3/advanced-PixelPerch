@@ -842,3 +842,4 @@ Unpin	Открепить
 Up time: {}	Время работы: {}
 What you open often shows up here	Здесь появится то, что вы часто открываете
 Your own colours: the brush button in Start	Свои цвета: кнопка с кистью в «Пуске»
+Mobility Center	Центр мобильности

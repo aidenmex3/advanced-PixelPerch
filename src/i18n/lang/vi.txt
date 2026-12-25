@@ -842,3 +842,4 @@ Unpin	Bỏ ghim
 Up time: {}	Thời gian hoạt động: {}
 What you open often shows up here	Những gì bạn hay mở sẽ hiện ở đây
 Your own colours: the brush button in Start	Màu của riêng bạn: nút cọ trong Start
+Mobility Center	Trung tâm Di động

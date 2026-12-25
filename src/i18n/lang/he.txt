@@ -843,3 +843,4 @@ Unpin	בטל הצמדה
 Up time: {}	זמן פעולה: {}
 What you open often shows up here	מה שאתה פותח לעתים קרובות מופיע כאן
 Your own colours: the brush button in Start	צבעים משלך: לחצן המכחול בהתחל
+Mobility Center	מרכז הניידות

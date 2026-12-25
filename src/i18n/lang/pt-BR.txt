@@ -842,3 +842,4 @@ Unpin	Desafixar
 Up time: {}	Tempo ligado: {}
 What you open often shows up here	O que você abre com frequência aparece aqui
 Your own colours: the brush button in Start	Suas cores: o botão de pincel no Iniciar
+Mobility Center	Central de Mobilidade

@@ -842,3 +842,4 @@ Unpin	Détacher
 Up time: {}	Allumé depuis : {}
 What you open often shows up here	Ce que vous ouvrez souvent apparaît ici
 Your own colours: the brush button in Start	Vos couleurs : le bouton pinceau dans Démarrer
+Mobility Center	Centre de mobilité

@@ -842,3 +842,4 @@ Unpin	Sabitlemeyi kaldır
 Up time: {}	Açık kalma süresi: {}
 What you open often shows up here	Sık açtıklarınız burada görünür
 Your own colours: the brush button in Start	Kendi renkleriniz: Başlat'taki fırça düğmesi
+Mobility Center	Mobility Center

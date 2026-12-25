@@ -842,3 +842,4 @@ Unpin	取消釘選
 Up time: {}	運作時間：{}
 What you open often shows up here	常開啟的項目會顯示在這裡
 Your own colours: the brush button in Start	自訂色彩：開始中的筆刷按鈕
+Mobility Center	行動中心

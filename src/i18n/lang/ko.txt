@@ -842,3 +842,4 @@ Unpin	고정 해제
 Up time: {}	가동 시간: {}
 What you open often shows up here	자주 여는 항목이 여기에 표시됩니다
 Your own colours: the brush button in Start	나만의 색: 시작의 붓 버튼
+Mobility Center	모바일 센터

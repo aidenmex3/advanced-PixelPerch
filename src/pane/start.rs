@@ -95,8 +95,9 @@ const PLACES: [(char, &str, &str); 8] = [
 
 /// Start's right-click menu: name, program or address, arguments, as
 /// administrator.
-const TOOLS: [(&str, &str, &str, bool); 15] = [
+const TOOLS: [(&str, &str, &str, bool); 17] = [
     (k!("Installed apps"), "ms-settings:appsfeatures", "", false),
+    (k!("Mobility Center"), MOBILITY, "", false),
     (k!("Power and battery"), "ms-settings:powersleep", "", false),
     (k!("Event Viewer"), "eventvwr.msc", "", false),
     (k!("System"), "ms-settings:about", "", false),
@@ -109,9 +110,15 @@ const TOOLS: [(&str, &str, &str, bool); 15] = [
     (k!("Task Manager"), "taskmgr.exe", "", false),
     (k!("Settings"), "ms-settings:", "", false),
     (k!("File Explorer"), "explorer.exe", "", false),
+    (k!("Search"), SEARCH, "", false),
     (k!("Run"), "explorer.exe", "shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}", false),
     (k!("Show desktop"), "", "", false),
 ];
+
+/// Only laptops have it.
+const MOBILITY: &str = "mblctr.exe";
+/// Not a program: our own search pane.
+const SEARCH: &str = "search:";
 
 /// File questions are numbered apart from the Search tab's.
 const FIRST_QUESTION: u64 = 1 << 40;
@@ -602,14 +609,17 @@ impl StartPanel {
         let inner = area.inset(8.0);
         let c = p.theme.text;
         let power = [(tr("Sign out"), Power::SignOut), (tr("Sleep"), Power::Sleep), (tr("Restart"), Power::Restart), (tr("Shut down"), Power::Off)];
-        let h = (inner.h / (TOOLS.len() + power.len()) as f32).min(MENU_ROW);
+        let laptop = system::battery().is_some();
+        let shown = |what: &str| what != MOBILITY || laptop;
+        let count = TOOLS.iter().filter(|t| shown(t.1)).count() + power.len();
+        let h = (inner.h / count as f32).min(MENU_ROW);
         let mut y = inner.y;
         let mut line = |p: &mut Painter, y: f32, text: &str, a: StartAction| {
             let r = RectF { y, h, ..inner };
             label(p, RectF { x: r.x + 12.0, ..r }, text, 12.5, 400, Align::Left, false);
             hits.push(HitRegion { rect: r, action: Action::Start(a), drag: false });
         };
-        for (i, (name, ..)) in TOOLS.iter().enumerate() {
+        for (i, (name, ..)) in TOOLS.iter().enumerate().filter(|(_, t)| shown(t.1)) {
             line(p, y, tr(name), StartAction::Tool(i));
             y += h;
         }
@@ -841,7 +851,9 @@ impl Panel for StartPanel {
             StartAction::Tool(i) => {
                 let Some(&(_, what, args, admin)) = TOOLS.get(i) else { return true };
                 ctx.tx.send(AppEvent::CloseIsland);
-                if what.is_empty() {
+                if what == SEARCH {
+                    ctx.tx.send(AppEvent::OpenAtDock(DockOpen::Search, None));
+                } else if what.is_empty() {
                     send_keys(&[VK_LWIN.0, u16::from(b'D')]);
                 } else {
                     shell_run(if admin { "runas" } else { "open" }, what, args);

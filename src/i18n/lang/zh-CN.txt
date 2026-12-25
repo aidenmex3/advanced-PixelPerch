@@ -842,3 +842,4 @@ Unpin	取消固定
 Up time: {}	运行时间：{}
 What you open often shows up here	常打开的内容会显示在这里
 Your own colours: the brush button in Start	自定义颜色：开始菜单中的画笔按钮
+Mobility Center	移动中心
