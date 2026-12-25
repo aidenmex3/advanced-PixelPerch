@@ -2,11 +2,9 @@
 //! tall window of its own, with tiles the user can hide and reorder.
 
 use super::*;
-use crate::music::MusicAction;
 
-const PAD: f32 = 14.0;
-const COLS: usize = 4;
-const CELL_H: f32 = 58.0;
+const PAD: f32 = 18.0;
+const CELL_H: f32 = 70.0;
 const HEAD: f32 = 26.0;
 
 /// A tile's name in the settings file.
@@ -67,11 +65,12 @@ impl ControlsPanel {
         let (shown, hidden) = self.arranged(st);
         let visible = shown.len();
         let all: Vec<TileSpec> = if self.editing { shown.into_iter().chain(hidden).collect() } else { shown };
-        let cw = (inner.w - GAP * (COLS - 1) as f32) / COLS as f32;
+        let cols = self.columns.max(3);
+        let cw = (inner.w - GAP * (cols - 1) as f32) / cols as f32;
         let mut y = inner.y + HEAD + 8.0;
-        let rows = all.len().div_ceil(COLS);
+        let rows = all.len().div_ceil(cols);
         for (i, t) in all.iter().enumerate() {
-            let cell = RectF { x: inner.x + (i % COLS) as f32 * (cw + GAP), y: y + (i / COLS) as f32 * CELL_H, w: cw, h: CELL_H - TILE_ROW_GAP };
+            let cell = RectF { x: inner.x + (i % cols) as f32 * (cw + GAP), y: y + (i / cols) as f32 * CELL_H, w: cw, h: CELL_H - TILE_ROW_GAP };
             if !self.editing {
                 draw_tile(p, cell, t, hits);
                 continue;
@@ -108,16 +107,6 @@ impl ControlsPanel {
         self.draw_volume(p, volume, st, hits);
         self.draw_brightness(p, brightness, st, hits);
         y = brightness.y + brightness.h + GAP;
-
-        let media = RectF { y, h: 30.0, ..inner };
-        let w = media.w / 3.0;
-        for (i, (glyph, a)) in [('\u{E892}', MusicAction::Prev), ('\u{E768}', MusicAction::PlayPause), ('\u{E893}', MusicAction::Next)].into_iter().enumerate() {
-            let r = RectF { x: media.x + i as f32 * w + 2.0, w: w - 4.0, ..media };
-            p.round_rect(r, 8.0, fade(theme.text, 0x14));
-            p.icon(glyph, r, 13.0, theme.text);
-            hits.push(HitRegion { rect: r, action: Action::Music(a), drag: false });
-        }
-        y += media.h + GAP;
 
         let apps = RectF { y, h: (inner.y + inner.h - FOOT_H - GAP - y).max(0.0), ..inner };
         if apps.h > 60.0 {

@@ -639,6 +639,23 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
             ],
         },
+        Page {
+            title: k!("Dock panes"),
+            glyph: '\u{E771}',
+            subtitle: k!("The windows that open over the dock"),
+            colour: Rgba(0xD1, 0x4A, 0x9B, 0xFF),
+            rows: vec![
+                row(k!("Start layout"), "", Control::Choice { table: "pane", key: "start_style", options: &[("windows", "Windows"), ("grid", k!("Grid")), ("list", k!("List"))], get: |c| c.pane.start_style.name() }),
+                row(k!("Icon shape"), "", Control::Choice { table: "pane", key: "tile_shape", options: &[("windows", "Windows"), ("circle", k!("Circle")), ("square", k!("Square"))], get: |c| c.pane.tile_shape.name() }),
+                row(k!("Blur"), k!("How much shows through; 0 is solid"), slider("pane", "blur", 0.0, 100.0, 5.0, "%", |c| c.pane.blur)).apart(),
+                row(k!("Background"), k!("Your own colours: the brush button in Start"), Control::Choice { table: "pane", key: "gradient", options: &[("theme", k!("Theme")), ("ocean", k!("Ocean")), ("sunset", k!("Sunset")), ("forest", k!("Forest")), ("violet", k!("Violet")), ("custom", k!("Custom"))], get: |c| c.pane.gradient.name() }),
+                row(k!("Hardware pane height"), "", slider("pane", "hardware_height", 600.0, 1000.0, 10.0, "", |c| c.pane.hardware_height)).apart(),
+                row(k!("Tiles in a row"), "", Control::Choice { table: "pane", key: "columns", options: &[("3", "3"), ("4", "4")], get: |c| c.pane.columns.name() }),
+                row(k!("Notifications button"), k!("A bell on the dock"), toggle("taskbar", "bell", |c| c.taskbar.bell)).apart(),
+                row(k!("Gear instead of Wi-Fi"), k!("A click opens the hardware pane"), toggle("taskbar", "hardware_icon", |c| c.taskbar.hardware_icon)),
+                row(k!("Screen time on the island too"), k!("Off: it is in the battery pane only"), toggle("pane", "activity_on_island", |c| c.pane.activity_on_island)),
+            ],
+        },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Backup"), k!("Settings, notes, tasks and reminders in one file"), Control::Backup), row(k!("Updates"), "", Control::Updates)] },
     ]
 }

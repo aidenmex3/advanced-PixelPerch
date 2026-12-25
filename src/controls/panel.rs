@@ -497,6 +497,8 @@ pub struct ControlsPanel {
     tall: bool,
     editing: bool,
     order: Vec<String>,
+    /// Tiles a row in the pane.
+    columns: usize,
     service: Option<Service>,
     state: Option<ControlsState>,
     dragging: Option<(Slider, f32)>,
@@ -523,6 +525,7 @@ impl ControlsPanel {
             tall: false,
             editing: false,
             order: Vec::new(),
+            columns: 3,
             service: None,
             state: None,
             dragging: None,
@@ -1145,6 +1148,7 @@ impl Panel for ControlsPanel {
         // Any window but the island is the dock's pane.
         self.tall = ctx.hwnd != ctx.tx.hwnd();
         self.order = ctx.cfg.pane.tiles.clone();
+        self.columns = ctx.cfg.pane.columns.count();
         if self.service.is_none() {
             self.service = Some(Service::start(ctx.tx.clone()));
         }
@@ -1288,6 +1292,16 @@ impl Panel for ControlsPanel {
         }
     }
 
+    fn slider_level(&self, a: &Action) -> Option<f32> {
+        let Action::Ctl(CtlAction::Slider(s)) = a else { return None };
+        let st = self.state.as_ref()?;
+        match *s {
+            Slider::Volume => st.volume.map(|v| v.0),
+            Slider::Brightness => st.brightness,
+            Slider::App(i) => st.apps.get(i).map(|a| a.level),
+        }
+    }
+
     fn on_hover(&mut self, x: f32, _y: f32) {
         self.over_left = x <= self.left_end_x;
     }
@@ -1330,7 +1344,10 @@ impl Panel for ControlsPanel {
         changed
     }
 
-    fn on_event(&mut self, e: &AppEvent, _ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
+        if matches!(e, AppEvent::ConfigChanged) {
+            self.columns = ctx.cfg.pane.columns.count();
+        }
         match e {
             AppEvent::Controls(s) => {
                 if self.service.as_ref().is_some_and(|v| v.is_old(s)) {

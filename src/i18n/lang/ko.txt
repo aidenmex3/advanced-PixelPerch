@@ -774,3 +774,71 @@ Off: Windows' own Start	끔: Windows 기본 시작 메뉴
 The connected device's battery, in the Music tab	연결된 장치의 배터리를 음악 탭에 표시
 Windows key opens the Start pane	Windows 키로 시작 창 열기
 Shows when it's muted or in use; a click mutes or unmutes it	음소거 또는 사용 중일 때 표시되며, 클릭하면 음소거를 전환합니다
+3 tiles a row	한 줄에 타일 3개
+4 tiles a row	한 줄에 타일 4개
+A bell on the dock	독의 종 버튼
+A click opens the hardware pane	클릭하면 하드웨어 창이 열립니다
+About {} left	약 {} 남음
+Accent	강조색
+Account settings	계정 설정
+App settings and uninstall	앱 설정 및 제거
+Back	뒤로
+Best match	가장 일치하는 항목
+Blur	흐림
+Blur {}%	흐림 {}%
+Bottom colour	아래 색
+Charging	충전 중
+Circle	원
+Click again to confirm	확인하려면 다시 클릭
+Computer Management	컴퓨터 관리
+Custom	사용자 지정
+Dock panes	독 창
+Energy saver is on	절전 모드가 켜져 있음
+Event Viewer	이벤트 뷰어
+File Explorer	파일 탐색기
+Frequently used	자주 사용
+Gear instead of Wi-Fi	Wi-Fi 대신 톱니바퀴
+Grid	격자
+Hardware pane	하드웨어 창
+Hardware pane height	하드웨어 창 높이
+Height	높이
+How much shows through; 0 is solid	비치는 정도, 0은 불투명
+Hue	색상
+Icon shape	아이콘 모양
+List	목록
+Lock	잠금
+Move left	왼쪽으로 이동
+Move right	오른쪽으로 이동
+Move to front	맨 앞으로 이동
+Notifications button	알림 버튼
+Off: it is in the battery pane only	끔: 배터리 창에만 표시
+On battery	배터리 사용 중
+Open file location	파일 위치 열기
+Pin to Start	시작에 고정
+PixelPerch settings	PixelPerch 설정
+Plugged in	전원 연결됨
+Recommended	추천
+Right-click any app in All apps to pin it	모든 앱에서 앱을 마우스 오른쪽 버튼으로 클릭해 고정
+Run	실행
+Run as administrator	관리자 권한으로 실행
+Screen time on the island too	스크린 타임을 아일랜드에도 표시
+Search apps, settings and files	앱, 설정, 파일 검색
+Search settings	설정 검색
+Shut down	시스템 종료
+Sign out	로그아웃
+Sleep	절전
+Square	사각형
+Start layout	시작 레이아웃
+Start typing to search	입력하여 검색
+Strength	채도
+System	시스템
+Terminal	터미널
+Terminal (Admin)	터미널(관리자)
+The windows that open over the dock	독 위에 열리는 창
+Theme's own accent	테마의 강조색
+Tiles in a row	한 줄의 타일 수
+Top colour	위 색
+Unpin	고정 해제
+Up time: {}	가동 시간: {}
+What you open often shows up here	자주 여는 항목이 여기에 표시됩니다
+Your own colours: the brush button in Start	나만의 색: 시작의 붓 버튼

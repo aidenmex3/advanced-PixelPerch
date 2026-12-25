@@ -1,5 +1,5 @@
-//! The Start pane: search, pinned apps, all apps, a right-click menu, a
-//! settings page with search, virtual desktops and power.
+//! The dock's Start pane, its search pane and Start's right-click menu. One
+//! panel with three faces, as they share the apps, icons and what is used.
 
 use std::collections::{HashMap, HashSet};
 use std::os::windows::process::CommandExt;
@@ -7,29 +7,43 @@ use std::os::windows::process::CommandExt;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::Power::SetSuspendState;
 use windows::Win32::System::Threading::CREATE_NO_WINDOW;
-use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_CONTROL, VK_ESCAPE, VK_LEFT, VK_LWIN, VK_RIGHT, VK_TAB};
+use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_CONTROL, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_LWIN, VK_RIGHT, VK_TAB, VK_UP};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HSTRING, w};
 
+use super::{smart, usage::Usage};
+use crate::config::{Rgba, StartStyle, TileShape};
 use crate::controls::system::{self, send_keys};
-use crate::events::AppEvent;
+use crate::events::{AppEvent, DockOpen};
+use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
 use crate::render::image::upload_pbgra;
 use crate::search::index::Files;
 use crate::search::pages::{self, PAGES};
 use crate::search::shell::Shell;
-use crate::search::{AppItem, Found, News, Target, rank};
+use crate::search::{AppItem, Found, News, Target, calc};
 use crate::taskbar::pins;
 use crate::ui::field::{Field, MAX_TEXT};
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 use crate::window::tray::TrayCommand;
 
+/// Which face the pane shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Mode {
+    #[default]
+    Start,
+    Search,
+    /// Start's right-click menu.
+    Menu,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Power {
     Lock,
+    SignOut,
     Sleep,
     Restart,
     Off,
@@ -44,31 +58,74 @@ pub enum StartAction {
     Menu(usize),
     MenuOpen,
     MenuPin,
+    MenuFront,
     MenuMove(i8),
     MenuAdmin,
-    MenuUninstall,
+    MenuLocation,
+    MenuAppSettings,
     CloseMenu,
-    SettingsPage,
+    AllApps,
     Back,
+    SettingsPage,
     OwnSettings,
+    Personalize,
+    PowerMenu,
+    AccountMenu,
+    AccountSettings,
     Power(Power),
+    /// A folder or place beside the power button.
+    Place(usize),
+    /// A line of the right-click menu of Start.
+    Tool(usize),
     /// -1: the desktop before, 1: the next, 0: Task view, 2: a new one.
     Desktop(i8),
 }
 
+/// The places beside Power, as Windows' Start offers them: glyph, name, address.
+const PLACES: [(char, &str, &str); 8] = [
+    ('\u{E713}', "Settings", "ms-settings:"),
+    ('\u{EC50}', "File Explorer", "shell:MyComputerFolder"),
+    ('\u{E8A5}', "Documents", "shell:Personal"),
+    ('\u{E896}', "Downloads", "shell:Downloads"),
+    ('\u{E8B9}', "Pictures", "shell:My Pictures"),
+    ('\u{E8D6}', "Music", "shell:My Music"),
+    ('\u{E8B2}', "Videos", "shell:My Video"),
+    ('\u{E968}', "Network", "shell:NetworkPlacesFolder"),
+];
+
+/// Start's right-click menu: name, program or address, arguments, as
+/// administrator.
+const TOOLS: [(&str, &str, &str, bool); 15] = [
+    (k!("Installed apps"), "ms-settings:appsfeatures", "", false),
+    (k!("Power and battery"), "ms-settings:powersleep", "", false),
+    (k!("Event Viewer"), "eventvwr.msc", "", false),
+    (k!("System"), "ms-settings:about", "", false),
+    (k!("Device Manager"), "devmgmt.msc", "", false),
+    (k!("Network and internet"), "ms-settings:network", "", false),
+    (k!("Disk Management"), "diskmgmt.msc", "", false),
+    (k!("Computer Management"), "compmgmt.msc", "", false),
+    (k!("Terminal"), "wt.exe", "", false),
+    (k!("Terminal (Admin)"), "wt.exe", "", true),
+    (k!("Task Manager"), "taskmgr.exe", "", false),
+    (k!("Settings"), "ms-settings:", "", false),
+    (k!("File Explorer"), "explorer.exe", "", false),
+    (k!("Run"), "explorer.exe", "shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}", false),
+    (k!("Show desktop"), "", "", false),
+];
+
 /// File questions are numbered apart from the Search tab's.
 const FIRST_QUESTION: u64 = 1 << 40;
-const ICON_PX: i32 = 32;
-const PAD: f32 = 16.0;
-const FIELD_H: f32 = 36.0;
-const ROW_H: f32 = 34.0;
-const CELL_W: f32 = 94.0;
-const CELL_H: f32 = 74.0;
-const FOOT_H: f32 = 40.0;
-const MENU_W: f32 = 190.0;
+const ICON_PX: i32 = 48;
+const PAD: f32 = 18.0;
+const FIELD_H: f32 = 40.0;
+const ROW_H: f32 = 38.0;
+const FOOT_H: f32 = 44.0;
+const MENU_W: f32 = 200.0;
+const MENU_ROW: f32 = 30.0;
 
 #[derive(Default)]
 pub struct StartPanel {
+    pub mode: Mode,
     field: Field,
     shell: Option<Shell>,
     files_index: Option<Files>,
@@ -76,13 +133,23 @@ pub struct StartPanel {
     files: Vec<String>,
     asked: u64,
     pinned: Vec<String>,
+    style: StartStyle,
+    tiles: TileShape,
+    usage: Usage,
+    /// Minutes in front this week, by app name in small letters.
+    pub screen_time: HashMap<String, u32>,
     shown: Vec<Found>,
     icons: HashMap<String, ID2D1Bitmap1>,
     asked_icons: HashSet<String>,
     scroll: f32,
+    all_apps: bool,
     settings: bool,
-    /// The entry the menu is for, and where it was opened.
-    menu: Option<(Found, f32, f32)>,
+    /// The search result chosen with the arrows.
+    selected: usize,
+    /// The entry the menu is for.
+    menu_for: Option<Found>,
+    /// The open popup's lines and where it was asked for.
+    popup: Option<(Vec<(String, StartAction)>, f32, f32)>,
     pointer: (f32, f32),
     /// Restart and Shut down ask for a second click.
     sure: Option<Power>,
@@ -100,16 +167,40 @@ fn app_found(a: &AppItem) -> Found {
     Found { name: a.name.clone(), detail: "App".into(), target: Target::App(a.id.clone()) }
 }
 
-fn faint(c: crate::config::Rgba, a: u8) -> crate::config::Rgba {
-    crate::config::Rgba(c.0, c.1, c.2, a)
+fn faint(c: Rgba, a: u8) -> Rgba {
+    Rgba(c.0, c.1, c.2, a)
 }
 
 fn run_system(exe: &str, args: &[&str]) {
-    if let Some(path) = system::system32(exe) {
-        if let Err(e) = std::process::Command::new(path).args(args).creation_flags(CREATE_NO_WINDOW.0).spawn() {
-            crate::log::debug(&format!("start pane: {e}"));
-        }
+    if let Some(path) = system::system32(exe)
+        && let Err(e) = std::process::Command::new(path).args(args).creation_flags(CREATE_NO_WINDOW.0).spawn()
+    {
+        crate::log::debug(&format!("start pane: {e}"));
     }
+}
+
+fn shell_run(verb: &str, what: &str, args: &str) {
+    unsafe {
+        ShellExecuteW(None, &HSTRING::from(verb), &HSTRING::from(what), &HSTRING::from(args), w!(""), SW_SHOWNORMAL);
+    }
+}
+
+fn label(p: &mut Painter, r: RectF, text: &str, size: f32, weight: u16, align: Align, faded: bool) {
+    let c = if faded { p.theme.subtext } else { p.theme.text };
+    p.text(text, r, &TextStyle { size, weight, color: c, align, ..TextStyle::default() });
+}
+
+fn button(p: &mut Painter, r: RectF, text: &str, a: StartAction, hits: &mut Vec<HitRegion>) {
+    let c = p.theme.text;
+    p.round_rect(r, 8.0, faint(c, 0x14));
+    label(p, r, text, 11.5, 400, Align::Center, false);
+    hits.push(HitRegion { rect: r, action: Action::Start(a), drag: false });
+}
+
+fn glyph_button(p: &mut Painter, r: RectF, glyph: char, a: StartAction, hits: &mut Vec<HitRegion>) {
+    let c = p.theme.text;
+    p.icon(glyph, r, 14.0, c);
+    hits.push(HitRegion { rect: r, action: Action::Start(a), drag: false });
 }
 
 impl StartPanel {
@@ -124,11 +215,37 @@ impl StartPanel {
     fn look(&mut self) {
         self.asked += 1;
         self.scroll = 0.0;
-        self.menu = None;
+        self.selected = 0;
+        self.popup = None;
         if let Some(i) = &self.files_index {
             i.ask(self.asked, &self.field.text);
         }
         self.files.clear();
+    }
+
+    fn used(&self, f: &Found) -> u32 {
+        let opened = match &f.target {
+            Target::App(key) | Target::File(key) => self.usage.weight_of(key),
+            _ => 0,
+        };
+        opened + self.screen_time.get(&f.name.to_lowercase()).map_or(0, |m| (*m).min(300))
+    }
+
+    fn results(&self) -> Vec<Found> {
+        let pages: Vec<(&'static str, &'static str, &'static str)> = PAGES.iter().map(|p| (p.name, p.also, p.address)).collect();
+        let found = smart::candidates(&self.apps, &pages, &self.files, &self.field.text);
+        let mut out = smart::rank(found, |f| self.used(f), 16);
+        let words = self.typed().to_string();
+        out.push(Found { name: trf("Search the web for \u{201c}{}\u{201d}", &[&words]), detail: "Web".into(), target: Target::Web(words) });
+        out
+    }
+
+    /// Apps by how much they are used, then by name.
+    fn frequent(&self, most: usize) -> Vec<Found> {
+        let mut all: Vec<Found> = self.apps.iter().map(app_found).filter(|f| self.used(f) > 0).collect();
+        all.sort_by_key(|f| std::cmp::Reverse(self.used(f)));
+        all.truncate(most);
+        all
     }
 
     fn want_icon(&mut self, t: &Target) {
@@ -148,8 +265,14 @@ impl StartPanel {
 
     fn open(&mut self, f: &Found, ctx: &Ctx) {
         let done = match &f.target {
-            Target::App(id) => pins::launch_app(id),
-            Target::File(path) => pins::launch(path),
+            Target::App(id) => {
+                self.usage.add(id);
+                pins::launch_app(id)
+            }
+            Target::File(path) => {
+                self.usage.add(path);
+                pins::launch(path)
+            }
             Target::Page(a) => {
                 system::open(&pages::tool_path(a).unwrap_or_else(|| a.to_string()));
                 true
@@ -162,9 +285,13 @@ impl StartPanel {
             Target::Answer(_) | Target::Window(_) => false,
         };
         if done {
-            self.field.let_go();
-            ctx.tx.send(AppEvent::CloseIsland);
+            self.close(ctx);
         }
+    }
+
+    fn close(&mut self, ctx: &Ctx) {
+        self.field.let_go();
+        ctx.tx.send(AppEvent::CloseIsland);
     }
 
     fn icon(&self, p: &mut Painter, r: RectF, t: &Target) {
@@ -189,72 +316,161 @@ impl StartPanel {
         self.shown.len() - 1
     }
 
-    fn row(&mut self, p: &mut Painter, r: RectF, f: Found, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
+    fn row(&mut self, p: &mut Painter, r: RectF, f: Found, lit: bool, hits: &mut Vec<HitRegion>) {
+        let c = p.theme.text;
+        if lit {
+            p.round_rect(r, 8.0, faint(c, 0x1C));
+        }
         let i = self.entry(f);
         let f = &self.shown[i];
-        self.icon(p, RectF { x: r.x + 8.0, y: r.y + 7.0, w: 20.0, h: 20.0 }, &f.target);
-        let t = TextStyle { size: 13.0, color: theme.text, ..TextStyle::default() };
-        p.text(f.shown_name(), RectF { x: r.x + 38.0, w: r.w - 130.0, ..r }, &t);
-        let d = TextStyle { size: 11.0, color: theme.subtext, align: Align::Right, ..TextStyle::default() };
-        p.text(f.shown_detail(), RectF { x: r.x + r.w - 90.0, w: 82.0, ..r }, &d);
+        self.icon(p, RectF { x: r.x + 8.0, y: r.y + (r.h - 24.0) / 2.0, w: 24.0, h: 24.0 }, &f.target);
+        label(p, RectF { x: r.x + 42.0, w: (r.w - 130.0).max(40.0), ..r }, f.shown_name(), 13.0, 400, Align::Left, false);
+        label(p, RectF { x: r.x + r.w - 84.0, w: 76.0, ..r }, f.shown_detail(), 10.5, 400, Align::Right, true);
         hits.push(HitRegion { rect: r, action: Action::Start(StartAction::Open(i)), drag: false });
     }
 
-    fn button(p: &mut Painter, r: RectF, text: &str, a: StartAction, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
-        p.round_rect(r, 8.0, faint(theme.text, 0x14));
-        let t = TextStyle { size: 11.5, color: theme.text, align: Align::Center, ..TextStyle::default() };
-        p.text(text, r, &t);
-        hits.push(HitRegion { rect: r, action: Action::Start(a), drag: false });
+    /// A tile: the chosen shape behind the icon, the name under it.
+    fn tile(&mut self, p: &mut Painter, cell: RectF, f: Found, side: f32, hits: &mut Vec<HitRegion>) {
+        let c = p.theme.text;
+        let back = RectF { x: cell.x + (cell.w - side) / 2.0, y: cell.y + 6.0, w: side, h: side };
+        let radius = match self.tiles {
+            TileShape::Windows => 12.0,
+            TileShape::Circle => side / 2.0,
+            TileShape::Square => 2.0,
+        };
+        p.round_rect(back, radius, faint(c, 0x16));
+        let i = self.entry(f);
+        let f = &self.shown[i];
+        let icon = side * 0.62;
+        self.icon(p, RectF { x: back.x + (side - icon) / 2.0, y: back.y + (side - icon) / 2.0, w: icon, h: icon }, &f.target);
+        label(p, RectF { x: cell.x + 3.0, y: back.y + side + 4.0, w: cell.w - 6.0, h: 18.0 }, &f.name, 11.0, 400, Align::Center, false);
+        hits.push(HitRegion { rect: cell, action: Action::Start(StartAction::Open(i)), drag: false });
     }
 
-    /// A list that scrolls inside `view`; rows out of view take no clicks.
-    fn list(&mut self, p: &mut Painter, view: RectF, all: Vec<Found>, hits: &mut Vec<HitRegion>) {
-        let total = all.len() as f32 * ROW_H;
-        self.scroll = self.scroll.clamp(0.0, (total - view.h).max(0.0));
-        crate::ui::scroll::report(view, self.scroll, total, false, ROW_H * 2.0);
-        p.push_clip(view);
-        let first = (self.scroll / ROW_H) as usize;
-        let from = hits.len();
-        let count = (view.h / ROW_H) as usize + 2;
-        for (k, f) in all.into_iter().enumerate().skip(first).take(count) {
-            let r = RectF { y: view.y + k as f32 * ROW_H - self.scroll, h: ROW_H, ..view };
-            self.row(p, r, f, hits);
-        }
-        p.pop_clip();
+    /// Cuts the hit regions from `from` on to what `view` shows.
+    fn clip_hits(view: RectF, from: usize, hits: &mut [HitRegion]) {
         for h in &mut hits[from..] {
             let top = h.rect.y.max(view.y);
-            h.rect.h = (h.rect.y + h.rect.h).min(view.y + view.h) - top;
+            h.rect.h = ((h.rect.y + h.rect.h).min(view.y + view.h) - top).max(0.0);
             h.rect.y = top;
         }
     }
 
-    fn head(p: &mut Painter, r: RectF, text: &str) {
-        let c = p.theme.subtext;
-        p.text(text, r, &TextStyle { size: 11.5, weight: 600, color: c, ..TextStyle::default() });
+    /// A list that scrolls inside `view`; `letters` puts a heading before
+    /// each new first letter.
+    fn list(&mut self, p: &mut Painter, view: RectF, all: Vec<Found>, letters: bool, chosen: Option<usize>, hits: &mut Vec<HitRegion>) {
+        let mut rows: Vec<(Option<char>, Option<(usize, Found)>)> = Vec::new();
+        let mut last = None;
+        for (k, f) in all.into_iter().enumerate() {
+            let first = f.name.chars().next().map(|c| if c.is_alphabetic() { c.to_uppercase().next().unwrap_or(c) } else { '#' });
+            if letters && first != last {
+                last = first;
+                rows.push((first, None));
+            }
+            rows.push((None, Some((k, f))));
+        }
+        let total = rows.len() as f32 * ROW_H;
+        self.scroll = self.scroll.clamp(0.0, (total - view.h).max(0.0));
+        crate::ui::scroll::report(view, self.scroll, total, false, ROW_H * 2.0);
+        p.push_clip(view);
+        let from = hits.len();
+        for (n, (head, item)) in rows.into_iter().enumerate() {
+            let r = RectF { y: view.y + n as f32 * ROW_H - self.scroll, h: ROW_H, ..view };
+            if r.y + r.h < view.y || r.y > view.y + view.h {
+                continue;
+            }
+            match (head, item) {
+                (Some(c), _) => label(p, RectF { x: r.x + 12.0, ..r }, &c.to_string(), 12.5, 700, Align::Left, true),
+                (None, Some((k, f))) => self.row(p, r, f, chosen == Some(k), hits),
+                _ => {}
+            }
+        }
+        p.pop_clip();
+        Self::clip_hits(view, from, hits);
     }
 
-    fn draw_home(&mut self, p: &mut Painter, body: RectF, hits: &mut Vec<HitRegion>) {
-        Self::head(p, RectF { h: 20.0, ..body }, "Pinned  (right-click any app to pin it)");
-        let cols = ((body.w / CELL_W) as usize).max(1);
-        let pinned: Vec<Found> = self.pinned.iter().filter_map(|id| self.apps.iter().find(|a| &a.id == id)).map(app_found).take(cols * 3).collect();
-        let rows = pinned.len().div_ceil(cols).max(1);
-        let theme = p.theme.clone();
-        for (k, f) in pinned.into_iter().enumerate() {
-            let cell = RectF { x: body.x + (k % cols) as f32 * CELL_W, y: body.y + 24.0 + (k / cols) as f32 * CELL_H, w: CELL_W, h: CELL_H };
-            let i = self.entry(f);
-            let f = &self.shown[i];
-            self.icon(p, RectF { x: cell.x + (cell.w - 30.0) / 2.0, y: cell.y + 10.0, w: 30.0, h: 30.0 }, &f.target);
-            let t = TextStyle { size: 11.0, color: theme.text, align: Align::Center, ..TextStyle::default() };
-            p.text(&f.name, RectF { x: cell.x + 3.0, y: cell.y + 46.0, w: cell.w - 6.0, h: 18.0 }, &t);
-            hits.push(HitRegion { rect: cell, action: Action::Start(StartAction::Open(i)), drag: false });
-        }
-        let y = body.y + 24.0 + rows as f32 * CELL_H + 6.0;
-        Self::head(p, RectF { y, h: 20.0, ..body }, "All apps");
+    fn pinned_apps(&self) -> Vec<Found> {
+        self.pinned.iter().filter_map(|id| self.apps.iter().find(|a| &a.id == id)).map(app_found).collect()
+    }
+
+    fn all_sorted(&self) -> Vec<Found> {
         let mut all: Vec<Found> = self.apps.iter().map(app_found).collect();
         all.sort_by_key(|f| f.name.to_lowercase());
-        self.list(p, RectF { y: y + 24.0, h: (body.y + body.h - y - 24.0).max(0.0), ..body }, all, hits);
+        all
+    }
+
+    /// The default, laid out as Windows' own Start is.
+    fn draw_windows(&mut self, p: &mut Painter, body: RectF, hits: &mut Vec<HitRegion>) {
+        if self.all_apps {
+            label(p, RectF { h: 26.0, w: 200.0, ..body }, tr("All apps"), 13.0, 700, Align::Left, false);
+            button(p, RectF { x: body.x + body.w - 80.0, w: 80.0, h: 26.0, ..body }, tr("Back"), StartAction::Back, hits);
+            let all = self.all_sorted();
+            return self.list(p, RectF { y: body.y + 32.0, h: body.h - 32.0, ..body }, all, true, None, hits);
+        }
+        label(p, RectF { h: 26.0, w: 200.0, ..body }, tr("Pinned"), 13.0, 700, Align::Left, false);
+        button(p, RectF { x: body.x + body.w - 96.0, w: 96.0, h: 26.0, ..body }, tr("All apps"), StartAction::AllApps, hits);
+        let cols = 6;
+        let (cw, ch) = (body.w / cols as f32, 86.0);
+        let mut pinned = self.pinned_apps();
+        if pinned.is_empty() {
+            label(p, RectF { y: body.y + 34.0, h: ch, ..body }, tr("Right-click any app in All apps to pin it"), 12.0, 400, Align::Center, true);
+        }
+        pinned.truncate(cols * 3);
+        let rows = pinned.len().div_ceil(cols).max(1);
+        for (k, f) in pinned.into_iter().enumerate() {
+            let cell = RectF { x: body.x + (k % cols) as f32 * cw, y: body.y + 32.0 + (k / cols) as f32 * ch, w: cw, h: ch };
+            self.tile(p, cell, f, 52.0, hits);
+        }
+        let y = body.y + 32.0 + rows as f32 * ch + 8.0;
+        label(p, RectF { y, h: 24.0, ..body }, tr("Recommended"), 13.0, 700, Align::Left, false);
+        let half = (body.w - 8.0) / 2.0;
+        let room = ((body.y + body.h - y - 30.0) / ROW_H).max(0.0) as usize;
+        let recent = self.frequent(room.min(4) * 2);
+        if recent.is_empty() {
+            label(p, RectF { y: y + 28.0, h: ROW_H, ..body }, tr("What you open often shows up here"), 12.0, 400, Align::Left, true);
+        }
+        for (k, f) in recent.into_iter().enumerate() {
+            let r = RectF { x: body.x + (k % 2) as f32 * (half + 8.0), y: y + 28.0 + (k / 2) as f32 * ROW_H, w: half, h: ROW_H };
+            self.row(p, r, f, false, hits);
+        }
+    }
+
+    /// Big tiles for everything: pinned first, then by use.
+    fn draw_grid(&mut self, p: &mut Painter, body: RectF, hits: &mut Vec<HitRegion>) {
+        let mut all = self.pinned_apps();
+        let mut rest = self.all_sorted();
+        rest.sort_by_key(|f| std::cmp::Reverse(self.used(f)));
+        rest.retain(|f| !all.iter().any(|a| a.target == f.target));
+        all.extend(rest);
+        let cols = 5;
+        let (cw, ch) = (body.w / cols as f32, 104.0);
+        let total = all.len().div_ceil(cols) as f32 * ch;
+        self.scroll = self.scroll.clamp(0.0, (total - body.h).max(0.0));
+        crate::ui::scroll::report(body, self.scroll, total, false, ch);
+        p.push_clip(body);
+        let from = hits.len();
+        for (k, f) in all.into_iter().enumerate() {
+            let cell = RectF { x: body.x + (k % cols) as f32 * cw, y: body.y + (k / cols) as f32 * ch - self.scroll, w: cw, h: ch };
+            if cell.y + ch >= body.y && cell.y <= body.y + body.h {
+                self.tile(p, cell, f, 68.0, hits);
+            }
+        }
+        p.pop_clip();
+        Self::clip_hits(body, from, hits);
+    }
+
+    /// All apps on the left, the pinned ones as small tiles beside them.
+    fn draw_list(&mut self, p: &mut Painter, body: RectF, hits: &mut Vec<HitRegion>) {
+        let left = RectF { w: body.w * 0.52, ..body };
+        let right = RectF { x: left.x + left.w + 12.0, w: body.w - left.w - 12.0, ..body };
+        let cols = 3;
+        let (cw, ch) = (right.w / cols as f32, 82.0);
+        for (k, f) in self.pinned_apps().into_iter().take(cols * (right.h / ch) as usize).enumerate() {
+            let cell = RectF { x: right.x + (k % cols) as f32 * cw, y: right.y + (k / cols) as f32 * ch, w: cw, h: ch };
+            self.tile(p, cell, f, 48.0, hits);
+        }
+        let all = self.all_sorted();
+        self.list(p, left, all, true, None, hits);
     }
 
     fn settings_list(&self) -> Vec<Found> {
@@ -266,36 +482,202 @@ impl StartPanel {
             .collect()
     }
 
-    fn draw_menu(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
-        let Some((f, x, y)) = self.menu.clone() else { return };
-        let app = match &f.target {
-            Target::App(id) => Some(id.clone()),
-            _ => None,
-        };
-        let at = app.as_ref().and_then(|id| self.pinned.iter().position(|p| p == id));
-        let mut items = vec![("Open", StartAction::MenuOpen)];
-        if app.is_some() {
-            items.push((if at.is_some() { "Unpin" } else { "Pin to Start" }, StartAction::MenuPin));
-            if at.is_some() {
-                items.push(("Move left", StartAction::MenuMove(-1)));
-                items.push(("Move right", StartAction::MenuMove(1)));
-            }
-            items.push(("Run as administrator", StartAction::MenuAdmin));
-            items.push(("Uninstall...", StartAction::MenuUninstall));
+    fn draw_footer(&mut self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
+        let c = p.theme.text;
+        p.round_rect(RectF { h: 1.0, ..r }, 0.5, faint(c, 0x24));
+        let y = r.y + 8.0;
+        let size = 32.0;
+        let user = std::env::var("USERNAME").unwrap_or_default();
+        let account = RectF { x: r.x, y, w: 138.0, h: size };
+        p.icon('\u{E77B}', RectF { w: size, ..account }, 16.0, c);
+        label(p, RectF { x: account.x + size + 2.0, w: account.w - size - 4.0, ..account }, &user, 12.0, 600, Align::Left, false);
+        hits.push(HitRegion { rect: account, action: Action::Start(StartAction::AccountMenu), drag: false });
+        let mut x = account.x + account.w + 8.0;
+        for (glyph, way) in [('\u{E76B}', -1), ('\u{E7C4}', 0), ('\u{E710}', 2), ('\u{E76C}', 1)] {
+            glyph_button(p, RectF { x, y, w: 28.0, h: size }, glyph, StartAction::Desktop(way), hits);
+            x += 28.0;
         }
-        let h = items.len() as f32 * 28.0 + 8.0;
-        let r = RectF { x: x.min(area.x + area.w - MENU_W), y: y.min(area.y + area.h - h), w: MENU_W, h };
+        let mut x = r.x + r.w - size;
+        glyph_button(p, RectF { x, y, w: size, h: size }, '\u{E7E8}', StartAction::PowerMenu, hits);
+        x -= size + 6.0;
+        glyph_button(p, RectF { x, y, w: size, h: size }, '\u{E771}', StartAction::Personalize, hits);
+        x -= 8.0;
+        for (i, (glyph, ..)) in PLACES.iter().enumerate().rev() {
+            x -= size;
+            let a = if i == 0 { StartAction::SettingsPage } else { StartAction::Place(i) };
+            glyph_button(p, RectF { x, y, w: size, h: size }, *glyph, a, hits);
+        }
+    }
+
+    fn field_bar(&mut self, p: &mut Painter, r: RectF, hint: &str, hits: &mut Vec<HitRegion>) {
+        let theme = p.theme.clone();
+        p.round_rect(r, r.h / 2.0, faint(theme.text, if self.field.active() { 0x22 } else { 0x14 }));
+        p.icon('\u{E721}', RectF { x: r.x + 8.0, w: 28.0, ..r }, 14.0, theme.subtext);
+        self.field.draw(p, RectF { x: r.x + 42.0, w: r.w - 54.0, ..r }, hint, 14.0);
+        hits.push(HitRegion { rect: r, action: Action::Start(StartAction::Focus), drag: false });
+    }
+
+    fn draw_start(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        let inner = area.inset(PAD);
+        let bar = RectF { h: FIELD_H, ..inner };
+        let hint = if self.settings { tr("Search settings") } else { tr("Search apps, settings and files") };
+        self.field_bar(p, bar, hint, hits);
+        let top = bar.y + FIELD_H + 14.0;
+        let body = RectF { y: top, h: (inner.y + inner.h - FOOT_H - top - 6.0).max(0.0), ..inner };
+        if self.settings {
+            button(p, RectF { w: 70.0, h: 26.0, ..body }, tr("Back"), StartAction::Back, hits);
+            button(p, RectF { x: body.x + 78.0, w: 170.0, h: 26.0, ..body }, tr("PixelPerch settings"), StartAction::OwnSettings, hits);
+            let list = self.settings_list();
+            self.list(p, RectF { y: body.y + 34.0, h: (body.h - 34.0).max(0.0), ..body }, list, false, None, hits);
+        } else if !self.typed().is_empty() {
+            let found = self.results();
+            self.selected = self.selected.min(found.len().saturating_sub(1));
+            let chosen = Some(self.selected);
+            self.list(p, body, found, false, chosen, hits);
+        } else {
+            match self.style {
+                StartStyle::Windows => self.draw_windows(p, body, hits),
+                StartStyle::Grid => self.draw_grid(p, body, hits),
+                StartStyle::List => self.draw_list(p, body, hits),
+            }
+        }
+        self.draw_footer(p, RectF { y: inner.y + inner.h - FOOT_H, h: FOOT_H, ..inner }, hits);
+    }
+
+    /// Search: what was found on the left, the chosen one large on the right.
+    fn draw_search(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        let inner = area.inset(PAD);
+        let bar = RectF { h: FIELD_H + 4.0, ..inner };
+        self.field_bar(p, bar, tr("Search apps, settings and files"), hits);
+        let top = bar.y + bar.h + 12.0;
+        let body = RectF { y: top, h: (inner.y + inner.h - top).max(0.0), ..inner };
+        let left = RectF { w: body.w * 0.57, ..body };
+        let right = RectF { x: left.x + left.w + 12.0, w: body.w - left.w - 12.0, ..body };
+        let typed = !self.typed().is_empty();
+        let found = if typed { self.results() } else { self.frequent(10) };
+        self.selected = self.selected.min(found.len().saturating_sub(1));
+        let answer = typed.then(|| calc::eval(&self.field.text)).flatten().map(calc::shown);
+        let mut y = left.y;
+        if let Some(a) = &answer {
+            let c = p.theme.accent;
+            let card = RectF { y, h: 48.0, ..left };
+            p.round_rect(card, 10.0, faint(c, 0x30));
+            label(p, card.inset(12.0), &format!("= {a}"), 18.0, 700, Align::Left, false);
+            y += 56.0;
+        }
+        label(p, RectF { y, h: 22.0, ..left }, if typed { tr("Best match") } else { tr("Frequently used") }, 11.5, 700, Align::Left, true);
+        let chosen = found.get(self.selected).cloned();
+        let view = RectF { y: y + 26.0, h: (left.y + left.h - y - 26.0).max(0.0), ..left };
+        self.list(p, view, found, false, Some(self.selected), hits);
+        let c = p.theme.text;
+        p.round_rect(right, 12.0, faint(c, 0x0E));
+        let Some(f) = chosen else {
+            return label(p, right.inset(10.0), tr("Start typing to search"), 12.0, 400, Align::Center, true);
+        };
+        self.want_icon(&f.target);
+        self.icon(p, RectF { x: right.x + (right.w - 64.0) / 2.0, y: right.y + 24.0, w: 64.0, h: 64.0 }, &f.target);
+        label(p, RectF { x: right.x + 8.0, y: right.y + 98.0, w: right.w - 16.0, h: 24.0 }, f.shown_name(), 15.0, 700, Align::Center, false);
+        label(p, RectF { x: right.x + 8.0, y: right.y + 122.0, w: right.w - 16.0, h: 18.0 }, f.shown_detail(), 11.0, 400, Align::Center, true);
+        let i = self.entry(f.clone());
+        let mut actions = vec![(tr("Open"), StartAction::Open(i))];
+        match &f.target {
+            Target::App(id) => {
+                self.menu_for = Some(f.clone());
+                let pinned = self.pinned.contains(id);
+                actions.push((tr("Run as administrator"), StartAction::MenuAdmin));
+                actions.push((if pinned { tr("Unpin") } else { tr("Pin to Start") }, StartAction::MenuPin));
+            }
+            Target::File(_) => {
+                self.menu_for = Some(f.clone());
+                actions.push((tr("Open file location"), StartAction::MenuLocation));
+            }
+            _ => self.menu_for = None,
+        }
+        for (k, (text, a)) in actions.into_iter().enumerate() {
+            button(p, RectF { x: right.x + 14.0, y: right.y + 156.0 + k as f32 * 36.0, w: right.w - 28.0, h: 30.0 }, text, a, hits);
+        }
+    }
+
+    fn draw_tools(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        let inner = area.inset(8.0);
+        let c = p.theme.text;
+        let power = [(tr("Sign out"), Power::SignOut), (tr("Sleep"), Power::Sleep), (tr("Restart"), Power::Restart), (tr("Shut down"), Power::Off)];
+        let h = (inner.h / (TOOLS.len() + power.len()) as f32).min(MENU_ROW);
+        let mut y = inner.y;
+        let mut line = |p: &mut Painter, y: f32, text: &str, a: StartAction| {
+            let r = RectF { y, h, ..inner };
+            label(p, RectF { x: r.x + 12.0, ..r }, text, 12.5, 400, Align::Left, false);
+            hits.push(HitRegion { rect: r, action: Action::Start(a), drag: false });
+        };
+        for (i, (name, ..)) in TOOLS.iter().enumerate() {
+            line(p, y, tr(name), StartAction::Tool(i));
+            y += h;
+        }
+        p.round_rect(RectF { y, h: 1.0, ..inner }, 0.5, faint(c, 0x30));
+        for (name, power) in power {
+            let text = if self.sure == Some(power) { tr("Click again to confirm") } else { name };
+            line(p, y, text, StartAction::Power(power));
+            y += h;
+        }
+    }
+
+    fn draw_popup(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        let Some((items, x, y)) = self.popup.clone() else { return };
+        let h = items.len() as f32 * MENU_ROW + 8.0;
+        let r = RectF { x: x.min(area.x + area.w - MENU_W - 4.0).max(area.x), y: y.min(area.y + area.h - h - 4.0).max(area.y), w: MENU_W, h };
         // A click anywhere else only closes the menu.
         hits.push(HitRegion { rect: area, action: Action::Start(StartAction::CloseMenu), drag: false });
         let theme = p.theme.clone();
         let dark = u16::from(theme.text.0) + u16::from(theme.text.1) + u16::from(theme.text.2) > 384;
-        p.round_rect(r, 10.0, if dark { crate::config::Rgba(0x2A, 0x2A, 0x2E, 0xFF) } else { crate::config::Rgba(0xF6, 0xF6, 0xF8, 0xFF) });
-        for (k, (label, a)) in items.into_iter().enumerate() {
-            let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + k as f32 * 28.0, w: r.w - 8.0, h: 28.0 };
-            let t = TextStyle { size: 12.0, color: theme.text, ..TextStyle::default() };
-            p.text(label, RectF { x: row.x + 10.0, ..row }, &t);
+        p.round_rect(r, 10.0, if dark { Rgba(0x2A, 0x2A, 0x2E, 0xFF) } else { Rgba(0xF6, 0xF6, 0xF8, 0xFF) });
+        for (k, (text, a)) in items.into_iter().enumerate() {
+            let row = RectF { x: r.x + 4.0, y: r.y + 4.0 + k as f32 * MENU_ROW, w: r.w - 8.0, h: MENU_ROW };
+            label(p, RectF { x: row.x + 10.0, ..row }, &text, 12.0, 400, Align::Left, false);
             hits.push(HitRegion { rect: row, action: Action::Start(a), drag: false });
         }
+    }
+
+    /// The right-click menu of an entry.
+    fn entry_menu(&self, f: &Found) -> Vec<(String, StartAction)> {
+        let mut items = vec![(tr("Open").to_string(), StartAction::MenuOpen)];
+        match &f.target {
+            Target::App(id) => {
+                let at = self.pinned.iter().position(|p| p == id);
+                items.push((if at.is_some() { tr("Unpin") } else { tr("Pin to Start") }.into(), StartAction::MenuPin));
+                if at.is_some() {
+                    items.push((tr("Move to front").into(), StartAction::MenuFront));
+                    items.push((tr("Move left").into(), StartAction::MenuMove(-1)));
+                    items.push((tr("Move right").into(), StartAction::MenuMove(1)));
+                }
+                items.push((tr("Run as administrator").into(), StartAction::MenuAdmin));
+                items.push((tr("App settings and uninstall").into(), StartAction::MenuAppSettings));
+            }
+            Target::File(_) => items.push((tr("Open file location").into(), StartAction::MenuLocation)),
+            _ => {}
+        }
+        items
+    }
+
+    fn do_power(&mut self, power: Power, ctx: &Ctx) {
+        if matches!(power, Power::Restart | Power::Off | Power::SignOut) && self.sure != Some(power) {
+            self.sure = Some(power);
+            if self.mode != Mode::Menu {
+                let (x, y) = self.pointer;
+                self.popup = Some((vec![(tr("Click again to confirm").into(), StartAction::Power(power))], x, y));
+            }
+            return;
+        }
+        self.sure = None;
+        match power {
+            Power::Lock => run_system("rundll32.exe", &["user32.dll,LockWorkStation"]),
+            Power::SignOut => run_system("shutdown.exe", &["/l"]),
+            Power::Sleep => unsafe {
+                let _ = SetSuspendState(0, 0, 0);
+            },
+            Power::Restart => run_system("shutdown.exe", &["/r", "/t", "0"]),
+            Power::Off => run_system("shutdown.exe", &["/s", "/t", "0"]),
+        }
+        ctx.tx.send(AppEvent::CloseIsland);
     }
 }
 
@@ -308,7 +690,12 @@ impl Panel for StartPanel {
         let shell = self.shell.get_or_insert_with(|| Shell::start(ctx.tx.clone()));
         shell.apps();
         self.files_index.get_or_insert_with(|| Files::start(ctx.tx.clone()));
+        if !self.usage.is_loaded() {
+            self.usage = Usage::load(crate::config::data_dir().join("usage.json"));
+        }
         self.pinned = ctx.cfg.pane.pinned.clone();
+        self.style = ctx.cfg.pane.start_style;
+        self.tiles = ctx.cfg.pane.tile_shape;
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
@@ -316,70 +703,38 @@ impl Panel for StartPanel {
         self.field.text.clear();
         self.files.clear();
         self.shown.clear();
-        self.menu = None;
+        self.popup = None;
+        self.menu_for = None;
         self.sure = None;
         self.settings = false;
+        self.all_apps = false;
+        self.selected = 0;
         self.scroll = 0.0;
         self.asked += 1;
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
-        let theme = p.theme.clone();
         self.shown.clear();
-        let inner = area.inset(PAD);
-        let bar = RectF { h: FIELD_H, ..inner };
-        p.round_rect(bar, FIELD_H / 2.0, faint(theme.text, if self.field.active() { 0x20 } else { 0x14 }));
-        p.icon('\u{E721}', RectF { x: bar.x + 8.0, w: 28.0, ..bar }, 14.0, theme.subtext);
-        let hint = if self.settings { "Search settings" } else { "Search apps, settings and files" };
-        self.field.draw(p, RectF { x: bar.x + 40.0, w: bar.w - 52.0, ..bar }, hint, 14.0);
-        hits.push(HitRegion { rect: bar, action: Action::Start(StartAction::Focus), drag: false });
-
-        let top = bar.y + FIELD_H + 12.0;
-        let body = RectF { y: top, h: (inner.y + inner.h - FOOT_H - top).max(0.0), ..inner };
-        if self.settings {
-            Self::button(p, RectF { w: 70.0, h: 26.0, ..body }, "Back", StartAction::Back, hits);
-            Self::button(p, RectF { x: body.x + 78.0, w: 160.0, h: 26.0, ..body }, "PixelPerch settings", StartAction::OwnSettings, hits);
-            let list = self.settings_list();
-            self.list(p, RectF { y: body.y + 34.0, h: (body.h - 34.0).max(0.0), ..body }, list, hits);
-        } else if !self.typed().is_empty() {
-            let found = rank(&self.apps, &self.files, &self.field.text);
-            self.list(p, body, found, hits);
-        } else {
-            self.draw_home(p, body, hits);
+        match self.mode {
+            Mode::Start => self.draw_start(p, area, hits),
+            Mode::Search => self.draw_search(p, area, hits),
+            Mode::Menu => self.draw_tools(p, area, hits),
         }
-
-        let y = inner.y + inner.h - 28.0;
-        let mut x = inner.x;
-        let foot = |p: &mut Painter, x: &mut f32, w: f32, text: &str, a: StartAction, hits: &mut Vec<HitRegion>| {
-            let at = *x;
-            *x += w + 4.0;
-            let x = at;
-            Self::button(p, RectF { x, y, w, h: 28.0 }, text, a, hits);
-        };
-        foot(p, &mut x, 28.0, "<", StartAction::Desktop(-1), hits);
-        foot(p, &mut x, 68.0, "Desktops", StartAction::Desktop(0), hits);
-        foot(p, &mut x, 28.0, "+", StartAction::Desktop(2), hits);
-        foot(p, &mut x, 28.0, ">", StartAction::Desktop(1), hits);
-        x += 14.0;
-        foot(p, &mut x, 70.0, "Settings", StartAction::SettingsPage, hits);
-        x += 14.0;
-        for (power, w, name) in [(Power::Lock, 46.0, "Lock"), (Power::Sleep, 50.0, "Sleep"), (Power::Restart, 62.0, "Restart"), (Power::Off, 76.0, "Shut down")] {
-            let name = if self.sure == Some(power) { "Sure?" } else { name };
-            foot(p, &mut x, w, name, StartAction::Power(power), hits);
-        }
-        self.draw_menu(p, area, hits);
+        self.draw_popup(p, area, hits);
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Start(a) = *a else { return false };
-        let menu = self.menu.take();
+        self.popup = None;
         if !matches!(a, StartAction::Power(_)) {
             self.sure = None;
         }
-        let app = menu.as_ref().and_then(|(f, ..)| match &f.target {
+        let entry = self.menu_for.clone();
+        let app = entry.as_ref().and_then(|f| match &f.target {
             Target::App(id) => Some(id.clone()),
             _ => None,
         });
+        let (x, y) = self.pointer;
         match a {
             StartAction::Focus => self.field.focus(ctx.hwnd),
             StartAction::Open(i) => {
@@ -387,19 +742,27 @@ impl Panel for StartPanel {
                     self.open(&f, ctx);
                 }
             }
-            StartAction::Menu(i) => self.menu = self.shown.get(i).cloned().map(|f| (f, self.pointer.0, self.pointer.1)),
+            StartAction::Menu(i) => {
+                self.menu_for = self.shown.get(i).cloned();
+                if let Some(f) = &self.menu_for {
+                    self.popup = Some((self.entry_menu(f), x, y));
+                }
+            }
             StartAction::MenuOpen => {
-                if let Some((f, ..)) = &menu {
+                if let Some(f) = &entry {
                     self.open(f, ctx);
                 }
             }
-            StartAction::MenuPin => {
+            StartAction::MenuPin | StartAction::MenuFront => {
                 if let Some(id) = app {
-                    match self.pinned.iter().position(|p| *p == id) {
-                        Some(i) => {
-                            self.pinned.remove(i);
-                        }
-                        None => self.pinned.push(id),
+                    let at = self.pinned.iter().position(|p| *p == id);
+                    if let Some(i) = at {
+                        self.pinned.remove(i);
+                    }
+                    if a == StartAction::MenuFront {
+                        self.pinned.insert(0, id);
+                    } else if at.is_none() {
+                        self.pinned.push(id);
                     }
                     self.save_pins();
                 }
@@ -413,18 +776,26 @@ impl Panel for StartPanel {
             }
             StartAction::MenuAdmin => {
                 if let Some(id) = app {
-                    let path = HSTRING::from(format!("shell:AppsFolder\\{id}"));
-                    unsafe {
-                        ShellExecuteW(None, w!("runas"), &path, None, None, SW_SHOWNORMAL);
-                    }
-                    ctx.tx.send(AppEvent::CloseIsland);
+                    self.usage.add(&id);
+                    shell_run("runas", &format!("shell:AppsFolder\\{id}"), "");
+                    self.close(ctx);
                 }
             }
-            StartAction::MenuUninstall => {
+            StartAction::MenuLocation => {
+                if let Some(Found { target: Target::File(path), .. }) = entry {
+                    crate::search::shell::show_in_folder(&path);
+                    self.close(ctx);
+                }
+            }
+            StartAction::MenuAppSettings => {
                 system::open("ms-settings:appsfeatures");
-                ctx.tx.send(AppEvent::CloseIsland);
+                self.close(ctx);
             }
             StartAction::CloseMenu => {}
+            StartAction::AllApps => {
+                self.all_apps = true;
+                self.scroll = 0.0;
+            }
             StartAction::SettingsPage => {
                 self.settings = true;
                 self.scroll = 0.0;
@@ -432,28 +803,49 @@ impl Panel for StartPanel {
             }
             StartAction::Back => {
                 self.settings = false;
+                self.all_apps = false;
                 self.scroll = 0.0;
                 self.field.text.clear();
             }
             StartAction::OwnSettings => {
-                ctx.tx.send(AppEvent::CloseIsland);
+                self.close(ctx);
                 ctx.tx.send(AppEvent::Run(TrayCommand::OpenSettings));
             }
-            StartAction::Power(power) => {
-                if matches!(power, Power::Restart | Power::Off) && self.sure != Some(power) {
-                    self.sure = Some(power);
-                    return true;
+            StartAction::Personalize => {
+                self.field.let_go();
+                ctx.tx.send(AppEvent::OpenAtDock(DockOpen::Personalize, None));
+            }
+            StartAction::PowerMenu => {
+                let items = [(tr("Lock"), Power::Lock), (tr("Sleep"), Power::Sleep), (tr("Restart"), Power::Restart), (tr("Shut down"), Power::Off)];
+                self.popup = Some((items.map(|(t, p)| (t.to_string(), StartAction::Power(p))).to_vec(), x, y));
+            }
+            StartAction::AccountMenu => {
+                let items = vec![
+                    (tr("Account settings").to_string(), StartAction::AccountSettings),
+                    (tr("Lock").to_string(), StartAction::Power(Power::Lock)),
+                    (tr("Sign out").to_string(), StartAction::Power(Power::SignOut)),
+                ];
+                self.popup = Some((items, x, y));
+            }
+            StartAction::AccountSettings => {
+                system::open("ms-settings:yourinfo");
+                self.close(ctx);
+            }
+            StartAction::Power(power) => self.do_power(power, ctx),
+            StartAction::Place(i) => {
+                if let Some((.., address)) = PLACES.get(i) {
+                    system::open(address);
+                    self.close(ctx);
                 }
-                self.sure = None;
-                match power {
-                    Power::Lock => run_system("rundll32.exe", &["user32.dll,LockWorkStation"]),
-                    Power::Sleep => unsafe {
-                        let _ = SetSuspendState(0, 0, 0);
-                    },
-                    Power::Restart => run_system("shutdown.exe", &["/r", "/t", "0"]),
-                    Power::Off => run_system("shutdown.exe", &["/s", "/t", "0"]),
-                }
+            }
+            StartAction::Tool(i) => {
+                let Some(&(_, what, args, admin)) = TOOLS.get(i) else { return true };
                 ctx.tx.send(AppEvent::CloseIsland);
+                if what.is_empty() {
+                    send_keys(&[VK_LWIN.0, u16::from(b'D')]);
+                } else {
+                    shell_run(if admin { "runas" } else { "open" }, what, args);
+                }
             }
             StartAction::Desktop(way) => {
                 let (win, ctrl) = (VK_LWIN.0, VK_CONTROL.0);
@@ -470,10 +862,19 @@ impl Panel for StartPanel {
     }
 
     fn on_char(&mut self, c: char, ctx: &mut Ctx) -> bool {
+        if self.mode == Mode::Menu {
+            return false;
+        }
         match c {
             '\r' => {
-                let first = if self.settings { self.settings_list().into_iter().next() } else { rank(&self.apps, &self.files, &self.field.text).into_iter().next() };
-                if let Some(f) = first {
+                let all = if self.settings {
+                    self.settings_list()
+                } else if self.typed().is_empty() {
+                    self.frequent(10)
+                } else {
+                    self.results()
+                };
+                if let Some(f) = all.into_iter().nth(self.selected) {
                     self.open(&f, ctx);
                 }
             }
@@ -493,6 +894,12 @@ impl Panel for StartPanel {
     fn on_key(&mut self, key: VIRTUAL_KEY, ctx: &mut Ctx) -> bool {
         if key == VK_ESCAPE {
             ctx.tx.send(AppEvent::CloseIsland);
+        }
+        if key == VK_UP || key == VK_DOWN {
+            self.selected = if key == VK_UP { self.selected.saturating_sub(1) } else { self.selected + 1 };
+            // Keep the chosen row in view.
+            self.scroll = (self.selected as f32 * ROW_H - ROW_H * 4.0).max(0.0);
+            return true;
         }
         false
     }

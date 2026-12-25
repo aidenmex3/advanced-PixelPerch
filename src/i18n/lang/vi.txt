@@ -774,3 +774,71 @@ Off: Windows' own Start	Tắt: Start của Windows
 The connected device's battery, in the Music tab	Pin của thiết bị đang kết nối, trong thẻ Nhạc
 Windows key opens the Start pane	Phím Windows mở ngăn Start
 Shows when it's muted or in use; a click mutes or unmutes it	Hiện khi tắt tiếng hoặc đang dùng; nhấp để tắt hoặc bật tiếng
+3 tiles a row	3 ô mỗi hàng
+4 tiles a row	4 ô mỗi hàng
+A bell on the dock	Chuông trên dock
+A click opens the hardware pane	Nhấp để mở ngăn phần cứng
+About {} left	Còn khoảng {}
+Accent	Màu nhấn
+Account settings	Cài đặt tài khoản
+App settings and uninstall	Cài đặt và gỡ ứng dụng
+Back	Quay lại
+Best match	Kết quả phù hợp nhất
+Blur	Làm mờ
+Blur {}%	Làm mờ {}%
+Bottom colour	Màu dưới
+Charging	Đang sạc
+Circle	Tròn
+Click again to confirm	Nhấp lại để xác nhận
+Computer Management	Quản lý máy tính
+Custom	Tùy chỉnh
+Dock panes	Các ngăn của dock
+Energy saver is on	Chế độ tiết kiệm năng lượng đang bật
+Event Viewer	Trình xem sự kiện
+File Explorer	File Explorer
+Frequently used	Thường dùng
+Gear instead of Wi-Fi	Bánh răng thay cho Wi-Fi
+Grid	Lưới
+Hardware pane	Ngăn phần cứng
+Hardware pane height	Chiều cao ngăn phần cứng
+Height	Chiều cao
+How much shows through; 0 is solid	Mức nhìn xuyên; 0 là đặc
+Hue	Sắc màu
+Icon shape	Hình dạng biểu tượng
+List	Danh sách
+Lock	Khóa
+Move left	Chuyển sang trái
+Move right	Chuyển sang phải
+Move to front	Đưa lên đầu
+Notifications button	Nút thông báo
+Off: it is in the battery pane only	Tắt: chỉ ở ngăn pin
+On battery	Đang dùng pin
+Open file location	Mở vị trí tệp
+Pin to Start	Ghim vào Start
+PixelPerch settings	Cài đặt PixelPerch
+Plugged in	Đã cắm điện
+Recommended	Đề xuất
+Right-click any app in All apps to pin it	Nhấp chuột phải vào ứng dụng trong Tất cả ứng dụng để ghim
+Run	Chạy
+Run as administrator	Chạy với quyền quản trị
+Screen time on the island too	Thời gian sử dụng cũng trên đảo
+Search apps, settings and files	Tìm ứng dụng, cài đặt và tệp
+Search settings	Tìm cài đặt
+Shut down	Tắt máy
+Sign out	Đăng xuất
+Sleep	Ngủ
+Square	Vuông
+Start layout	Bố cục Start
+Start typing to search	Nhập để tìm kiếm
+Strength	Độ đậm
+System	Hệ thống
+Terminal	Terminal
+Terminal (Admin)	Terminal (Quản trị)
+The windows that open over the dock	Các cửa sổ mở phía trên dock
+Theme's own accent	Màu nhấn của chủ đề
+Tiles in a row	Số ô mỗi hàng
+Top colour	Màu trên
+Unpin	Bỏ ghim
+Up time: {}	Thời gian hoạt động: {}
+What you open often shows up here	Những gì bạn hay mở sẽ hiện ở đây
+Your own colours: the brush button in Start	Màu của riêng bạn: nút cọ trong Start

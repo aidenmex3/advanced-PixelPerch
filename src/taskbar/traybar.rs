@@ -431,6 +431,7 @@ impl Host {
             BarHit::Net => self.speed_tip(None),
             BarHit::Sound => sound_tip(),
             BarHit::Quick => tr("Quick settings").into(),
+            BarHit::Bell => tr("Notifications").into(),
             BarHit::Desktop => tr("Show desktop").into(),
         };
         let Some(anchor) = self.bars[i].part_on_screen(part) else { return };

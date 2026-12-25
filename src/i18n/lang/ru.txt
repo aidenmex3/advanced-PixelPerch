@@ -774,3 +774,71 @@ Off: Windows' own Start	Выкл.: стандартное меню «Пуск» 
 The connected device's battery, in the Music tab	Заряд подключённого устройства на вкладке «Музыка»
 Windows key opens the Start pane	Клавиша Windows открывает панель «Пуск»
 Shows when it's muted or in use; a click mutes or unmutes it	Виден, когда выключен или используется; щелчок выключает или включает звук
+3 tiles a row	3 плитки в ряд
+4 tiles a row	4 плитки в ряд
+A bell on the dock	Колокольчик на доке
+A click opens the hardware pane	Щелчок открывает панель оборудования
+About {} left	Осталось около {}
+Accent	Акцент
+Account settings	Параметры учётной записи
+App settings and uninstall	Параметры и удаление приложения
+Back	Назад
+Best match	Лучшее совпадение
+Blur	Размытие
+Blur {}%	Размытие {}%
+Bottom colour	Нижний цвет
+Charging	Заряжается
+Circle	Круг
+Click again to confirm	Щёлкните ещё раз для подтверждения
+Computer Management	Управление компьютером
+Custom	Свой
+Dock panes	Панели дока
+Energy saver is on	Энергосбережение включено
+Event Viewer	Просмотр событий
+File Explorer	Проводник
+Frequently used	Часто используемые
+Gear instead of Wi-Fi	Шестерёнка вместо Wi-Fi
+Grid	Сетка
+Hardware pane	Панель оборудования
+Hardware pane height	Высота панели оборудования
+Height	Высота
+How much shows through; 0 is solid	Насколько просвечивает; 0 — непрозрачно
+Hue	Оттенок
+Icon shape	Форма значков
+List	Список
+Lock	Заблокировать
+Move left	Переместить влево
+Move right	Переместить вправо
+Move to front	Переместить в начало
+Notifications button	Кнопка уведомлений
+Off: it is in the battery pane only	Выкл.: только на панели батареи
+On battery	От батареи
+Open file location	Открыть расположение файла
+Pin to Start	Закрепить в «Пуске»
+PixelPerch settings	Настройки PixelPerch
+Plugged in	От сети
+Recommended	Рекомендуемые
+Right-click any app in All apps to pin it	Щёлкните приложение во «Всех приложениях» правой кнопкой, чтобы закрепить
+Run	Выполнить
+Run as administrator	Запуск от имени администратора
+Screen time on the island too	Экранное время и на острове
+Search apps, settings and files	Поиск приложений, параметров и файлов
+Search settings	Поиск параметров
+Shut down	Завершение работы
+Sign out	Выйти
+Sleep	Сон
+Square	Квадрат
+Start layout	Вид «Пуска»
+Start typing to search	Введите запрос для поиска
+Strength	Насыщенность
+System	Система
+Terminal	Терминал
+Terminal (Admin)	Терминал (администратор)
+The windows that open over the dock	Окна, открывающиеся над доком
+Theme's own accent	Акцент самой темы
+Tiles in a row	Плиток в ряду
+Top colour	Верхний цвет
+Unpin	Открепить
+Up time: {}	Время работы: {}
+What you open often shows up here	Здесь появится то, что вы часто открываете
+Your own colours: the brush button in Start	Свои цвета: кнопка с кистью в «Пуске»

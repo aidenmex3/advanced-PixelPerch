@@ -539,6 +539,21 @@ impl Painter<'_> {
         }
     }
 
+    /// `r` filled from `top` down to `bottom`.
+    pub fn fill_vertical(&mut self, r: RectF, top: Rgba, bottom: Rgba) {
+        let stop = |position: f32, c: Rgba| D2D1_GRADIENT_STOP { position, color: d2d_color(c) };
+        let rt: &ID2D1RenderTarget = &self.ctx;
+        unsafe {
+            let Ok(stops) = rt.CreateGradientStopCollection(&[stop(0.0, top), stop(1.0, bottom)], D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP) else {
+                return;
+            };
+            let props = D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES { startPoint: Vector2 { x: r.x, y: r.y }, endPoint: Vector2 { x: r.x, y: r.y + r.h } };
+            if let Ok(brush) = self.ctx.CreateLinearGradientBrush(&props, None, &stops) {
+                self.ctx.FillRectangle(&d2d_rect(r), &brush);
+            }
+        }
+    }
+
     /// A soft round glow: `c` at the centre fading to clear at `radius`.
     pub fn glow(&mut self, cx: f32, cy: f32, radius: f32, c: Rgba) {
         let stop = |position: f32, a: u8| D2D1_GRADIENT_STOP { position, color: d2d_color(Rgba(c.0, c.1, c.2, a)) };

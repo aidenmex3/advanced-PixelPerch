@@ -17,6 +17,7 @@ use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::SystemInformation::{GetSystemTimeAsFileTime, GetTickCount64};
 use windows::core::Result;
 
+use super::aimp;
 use super::timeline::{ART_RETRIES, SessionState, art_retry_due, choose_art, held, pick_session, prefer};
 use super::{MediaSnapshot, MusicAction};
 use crate::events::{AppEvent, EventSender};
@@ -93,6 +94,39 @@ struct Shown {
     session: Option<Session>,
     start_ticks: i64,
     duration_ms: u64,
+    /// AIMP's window, when it is what is shown.
+    aimp: Option<isize>,
+}
+
+/// How often AIMP is asked what it does: it doesn't tell by itself.
+const AIMP_EVERY_MS: u64 = 1000;
+/// A position this far from where it should be means someone jumped.
+const AIMP_DRIFT_MS: u64 = 2500;
+
+/// Whether what AIMP does now is news, against what it did `ago` ms before.
+fn aimp_changed(before: Option<&aimp::Track>, now: Option<&aimp::Track>, ago: u64) -> bool {
+    match (before, now) {
+        (Some(b), Some(n)) => {
+            let due = b.position_ms + if b.playing { ago } else { 0 };
+            (b.playing, &b.title, &b.artist, b.duration_ms) != (n.playing, &n.title, &n.artist, n.duration_ms) || due.abs_diff(n.position_ms) > AIMP_DRIFT_MS
+        }
+        (None, None) => false,
+        _ => true,
+    }
+}
+
+/// Looks at AIMP until the service is gone.
+fn watch_aimp(weak: Weak<Shared>) {
+    let mut before: Option<(aimp::Track, u64)> = None;
+    while weak.strong_count() > 0 {
+        let now = aimp::read();
+        let ago = before.as_ref().map_or(0, |(_, at)| now_ms().saturating_sub(*at));
+        if aimp_changed(before.as_ref().map(|(t, _)| t), now.as_ref(), ago) {
+            before = now.map(|t| (t, now_ms()));
+            refresh(&weak);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(AIMP_EVERY_MS));
+    }
 }
 
 struct Shared {
@@ -134,6 +168,7 @@ impl MusicService {
             if let Err(e) = init(&weak) {
                 log::debug(&format!("media sessions unavailable: {e}"));
             }
+            watch_aimp(weak);
         });
         if let Err(e) = spawned {
             log::debug(&format!("music thread failed: {e}"));
@@ -147,6 +182,9 @@ impl MusicService {
             return self.switch();
         }
         let Ok(shown) = self.shared.shown.lock() else { return };
+        if let Some(window) = shown.aimp {
+            return aimp::act(window, a, shown.duration_ms);
+        }
         let Some(s) = &shown.session else {
             // A player Windows doesn't list still hears the media keys.
             let key = match a {
@@ -327,18 +365,46 @@ fn refresh(weak: &Weak<Shared>) {
         pick_session(&states, current_id.as_deref()).map(|i| if !states[i].playing && current.is_some() { current.unwrap_or(i) } else { i })
     });
 
-    let built = pick.and_then(|i| snapshot(&mut st, i));
+    let mut built = pick.and_then(|i| snapshot(&mut st, i));
+    // AIMP may not be among the sessions: it is shown when it plays and they
+    // don't, or when there is nothing else.
+    let listed = st.sessions.iter().any(|t| t.id.to_ascii_lowercase().contains("aimp"));
+    let other = if listed { None } else { aimp::read() };
+    let other = other.filter(|t| built.as_ref().is_none_or(|(s, _)| t.playing && !s.playing));
     if let Ok(mut shown) = shared.shown.lock() {
         *shown = match (&built, pick) {
             (Some((s, start_ticks)), Some(i)) => Shown {
                 session: Some(st.sessions[i].session.clone()),
                 start_ticks: *start_ticks,
                 duration_ms: s.duration_ms,
+                aimp: None,
             },
             _ => Shown::default(),
         };
     }
-    let snap = built.map(|(s, _)| s);
+    if let Some(t) = &other
+        && let Ok(mut shown) = shared.shown.lock()
+    {
+        *shown = Shown { aimp: Some(t.window), duration_ms: t.duration_ms, ..Shown::default() };
+        built = None;
+    }
+    let snap = built.map(|(s, _)| s).or_else(|| {
+        other.map(|t| MediaSnapshot {
+            app_id: "AIMP.exe".into(),
+            title: t.title,
+            artist: t.artist,
+            album: t.album,
+            playing: t.playing,
+            position_ms: t.position_ms,
+            duration_ms: t.duration_ms,
+            updated_at_ms: now_ms(),
+            rate: 1.0,
+            art: None,
+            no_seek: t.duration_ms == 0,
+            player: 0,
+            players: 1,
+        })
+    });
     let retry = snap.is_some() && wants_art_retry(&mut st);
     let changed = st.last_sent.as_ref() != Some(&snap);
     if changed {

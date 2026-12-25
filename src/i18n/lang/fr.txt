@@ -774,3 +774,71 @@ Off: Windows' own Start	Désactivé : le menu Démarrer de Windows
 The connected device's battery, in the Music tab	La batterie de l’appareil connecté, dans l’onglet Musique
 Windows key opens the Start pane	La touche Windows ouvre le volet Démarrer
 Shows when it's muted or in use; a click mutes or unmutes it	Visible quand il est coupé ou utilisé ; un clic le coupe ou le réactive
+3 tiles a row	3 vignettes par ligne
+4 tiles a row	4 vignettes par ligne
+A bell on the dock	Une cloche sur le dock
+A click opens the hardware pane	Un clic ouvre le volet matériel
+About {} left	Environ {} restantes
+Accent	Accent
+Account settings	Paramètres du compte
+App settings and uninstall	Paramètres et désinstallation de l’application
+Back	Retour
+Best match	Meilleur résultat
+Blur	Flou
+Blur {}%	Flou {}%
+Bottom colour	Couleur du bas
+Charging	En charge
+Circle	Cercle
+Click again to confirm	Cliquez à nouveau pour confirmer
+Computer Management	Gestion de l’ordinateur
+Custom	Personnalisé
+Dock panes	Volets du dock
+Energy saver is on	L’économiseur d’énergie est activé
+Event Viewer	Observateur d’événements
+File Explorer	Explorateur de fichiers
+Frequently used	Utilisés souvent
+Gear instead of Wi-Fi	Engrenage à la place du Wi-Fi
+Grid	Grille
+Hardware pane	Volet matériel
+Hardware pane height	Hauteur du volet matériel
+Height	Hauteur
+How much shows through; 0 is solid	Ce qui transparaît ; 0 est opaque
+Hue	Teinte
+Icon shape	Forme des icônes
+List	Liste
+Lock	Verrouiller
+Move left	Déplacer à gauche
+Move right	Déplacer à droite
+Move to front	Placer en premier
+Notifications button	Bouton des notifications
+Off: it is in the battery pane only	Désactivé : seulement dans le volet batterie
+On battery	Sur batterie
+Open file location	Ouvrir l’emplacement du fichier
+Pin to Start	Épingler à Démarrer
+PixelPerch settings	Paramètres de PixelPerch
+Plugged in	Sur secteur
+Recommended	Recommandé
+Right-click any app in All apps to pin it	Clic droit sur une application de Toutes les applications pour l’épingler
+Run	Exécuter
+Run as administrator	Exécuter en tant qu’administrateur
+Screen time on the island too	Temps d’écran aussi sur l’île
+Search apps, settings and files	Rechercher applications, paramètres et fichiers
+Search settings	Rechercher dans les paramètres
+Shut down	Arrêter
+Sign out	Se déconnecter
+Sleep	Mettre en veille
+Square	Carré
+Start layout	Disposition de Démarrer
+Start typing to search	Saisissez pour rechercher
+Strength	Intensité
+System	Système
+Terminal	Terminal
+Terminal (Admin)	Terminal (administrateur)
+The windows that open over the dock	Les fenêtres qui s’ouvrent au-dessus du dock
+Theme's own accent	Accent propre au thème
+Tiles in a row	Vignettes par ligne
+Top colour	Couleur du haut
+Unpin	Détacher
+Up time: {}	Allumé depuis : {}
+What you open often shows up here	Ce que vous ouvrez souvent apparaît ici
+Your own colours: the brush button in Start	Vos couleurs : le bouton pinceau dans Démarrer

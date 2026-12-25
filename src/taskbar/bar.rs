@@ -144,6 +144,8 @@ pub enum BarHit {
     Sound,
     /// Quick settings, on a PC without a battery.
     Quick,
+    /// Opens the notifications pane.
+    Bell,
     Battery,
     Clock,
     /// The strip that shows the desktop.
@@ -218,6 +220,10 @@ pub struct BarScene {
     pub sound: Option<Sound>,
     /// The quick settings button, in the battery's place on a PC.
     pub quick: bool,
+    /// With the notifications button.
+    pub bell: bool,
+    /// A gear stands in for the network's icon.
+    pub gear: bool,
     /// Every app, pinned ones first. Those that don't fit go under "more".
     pub tasks: Vec<TaskCell>,
     /// The tray icons kept on the dock (a missing picture leaves a gap).
@@ -245,6 +251,7 @@ impl BarScene {
             self.net_rates = None;
             self.sound = None;
             self.quick = false;
+            self.bell = false;
             self.desktop = false;
             self.desktop_line = false;
         }
@@ -767,6 +774,7 @@ impl Bar {
             net_speed: scene.net_rates.is_some(),
             sound: scene.sound.is_some(),
             quick: scene.quick,
+            bell: scene.bell,
             battery: scene.battery.is_some(),
             clock: scene.clock.is_some(),
             desktop: scene.desktop,
@@ -844,7 +852,7 @@ impl Bar {
             let app = matches!(hit, BarHit::Start | BarHit::Search | BarHit::Task(_));
             let grows = app && full.is_some();
             let r = match hit {
-                BarHit::Tray(_) | BarHit::Chevron | BarHit::Mic | BarHit::Sound | BarHit::Quick
+                BarHit::Tray(_) | BarHit::Chevron | BarHit::Mic | BarHit::Sound | BarHit::Quick | BarHit::Bell
                 | BarHit::Battery | BarHit::Clock | BarHit::Lang | BarHit::Net => tray_highlight(cell, self.side, self.icons),
                 BarHit::Desktop => wide_highlight(without_the_end(cell, self.side), self.side, self.thick - 2.0 * WIDE_INSET),
                 _ => {
@@ -960,6 +968,7 @@ pub(super) fn hits_of(p: &DockParts) -> Vec<(RectF, BarHit)> {
     v.extend(p.sound.map(|r| (r, BarHit::Sound)));
     v.extend(p.quick.map(|r| (r, BarHit::Quick)));
     v.extend(p.lang.map(|r| (r, BarHit::Lang)));
+    v.extend(p.bell.map(|r| (r, BarHit::Bell)));
     v.extend(p.battery.map(|r| (r, BarHit::Battery)));
     v.extend(p.clock.map(|r| (r, BarHit::Clock)));
     v.extend(p.desktop.map(|r| (to_the_end(r), BarHit::Desktop)));
@@ -1065,7 +1074,7 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
         language(p, cell, theme, l, side.is_vertical(), look.icons);
     }
     if let Some(cell) = parts.net {
-        let icon = scene.net.map(|n| net_look(n, theme));
+        let icon = scene.net.map(|n| if scene.gear { ('\u{E713}', theme.text) } else { net_look(n, theme) });
         match (icon, scene.net_rates) {
             (_, Some(rates)) => net_speed(p, cell, icon, rates, theme, side.is_vertical(), look.icons),
             (Some((glyph, color)), None) => p.icon(glyph, cell, MIC_ICON * look.icons, color),
@@ -1077,6 +1086,9 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     }
     if let Some(cell) = parts.quick.filter(|_| scene.quick) {
         p.icon(GLYPH_QUICK, cell, MIC_ICON * look.icons, theme.text);
+    }
+    if let Some(cell) = parts.bell {
+        p.icon('\u{EA8F}', cell, MIC_ICON * look.icons, theme.text);
     }
     if let (Some(cell), Some(level)) = (parts.battery, scene.battery) {
         battery(p, cell, level, theme, side.is_vertical(), look.icons);
@@ -1475,7 +1487,7 @@ mod tests {
             mic: Some(Mic { muted: false, in_use: false }),
             lang: Some(super::super::lang::LangLabel { lang: "ZHO".into(), region: "CN".into() }),
             battery: Some((80, true)), net: Some(Net::Wired), net_rates: Some((1.0, 2.0)),
-            sound: Some(Sound::of(0.5, false)), quick: true, tray: vec![None], chevron: Some(false),
+            sound: Some(Sound::of(0.5, false)), quick: true, bell: false, gear: false, tray: vec![None], chevron: Some(false),
             desktop: true, desktop_line: true,
             tasks: vec![TaskCell { icon: None, large: None, running: true, active: false, flashing: false, badge: None }],
         };
@@ -1693,6 +1705,8 @@ mod tests {
                 net_rates: Some((250.0, 125.0)),
                 sound: Some(Sound::of(0.5, false)),
                 quick: false,
+                bell: false,
+                gear: false,
                 tasks,
                 tray: Vec::new(),
                 chevron: Some(false),

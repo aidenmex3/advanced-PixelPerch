@@ -775,3 +775,71 @@ Off: Windows' own Start	כבוי: תפריט התחל של Windows
 The connected device's battery, in the Music tab	הסוללה של המכשיר המחובר, בלשונית המוזיקה
 Windows key opens the Start pane	מקש Windows פותח את חלונית ההתחלה
 Shows when it's muted or in use; a click mutes or unmutes it	מוצג כשהוא מושתק או בשימוש; לחיצה משתיקה או מבטלת השתקה
+3 tiles a row	3 אריחים בשורה
+4 tiles a row	4 אריחים בשורה
+A bell on the dock	פעמון בתחנת העגינה
+A click opens the hardware pane	לחיצה פותחת את חלונית החומרה
+About {} left	נותרו בערך {}
+Accent	צבע הדגשה
+Account settings	הגדרות חשבון
+App settings and uninstall	הגדרות והסרה של האפליקציה
+Back	חזרה
+Best match	ההתאמה הטובה ביותר
+Blur	טשטוש
+Blur {}%	טשטוש {}%
+Bottom colour	צבע תחתון
+Charging	בטעינה
+Circle	עיגול
+Click again to confirm	לחץ שוב לאישור
+Computer Management	ניהול המחשב
+Custom	מותאם אישית
+Dock panes	חלוניות תחנת העגינה
+Energy saver is on	חיסכון בחשמל פועל
+Event Viewer	מציג האירועים
+File Explorer	סייר הקבצים
+Frequently used	בשימוש תכוף
+Gear instead of Wi-Fi	גלגל שיניים במקום Wi-Fi
+Grid	רשת
+Hardware pane	חלונית החומרה
+Hardware pane height	גובה חלונית החומרה
+Height	גובה
+How much shows through; 0 is solid	כמה רואים דרכה; 0 אטום
+Hue	גוון
+Icon shape	צורת הסמלים
+List	רשימה
+Lock	נעילה
+Move left	הזז שמאלה
+Move right	הזז ימינה
+Move to front	העבר להתחלה
+Notifications button	לחצן התראות
+Off: it is in the battery pane only	כבוי: רק בחלונית הסוללה
+On battery	על סוללה
+Open file location	פתח את מיקום הקובץ
+Pin to Start	הצמד להתחל
+PixelPerch settings	הגדרות PixelPerch
+Plugged in	מחובר לחשמל
+Recommended	מומלץ
+Right-click any app in All apps to pin it	לחיצה ימנית על אפליקציה בכל האפליקציות מצמידה אותה
+Run	הפעלה
+Run as administrator	הפעל כמנהל
+Screen time on the island too	זמן מסך גם באי
+Search apps, settings and files	חיפוש אפליקציות, הגדרות וקבצים
+Search settings	חיפוש בהגדרות
+Shut down	כיבוי
+Sign out	יציאה
+Sleep	שינה
+Square	ריבוע
+Start layout	פריסת התחל
+Start typing to search	הקלד כדי לחפש
+Strength	עוצמה
+System	מערכת
+Terminal	מסוף
+Terminal (Admin)	מסוף (מנהל)
+The windows that open over the dock	החלונות שנפתחים מעל תחנת העגינה
+Theme's own accent	צבע ההדגשה של ערכת הנושא
+Tiles in a row	אריחים בשורה
+Top colour	צבע עליון
+Unpin	בטל הצמדה
+Up time: {}	זמן פעולה: {}
+What you open often shows up here	מה שאתה פותח לעתים קרובות מופיע כאן
+Your own colours: the brush button in Start	צבעים משלך: לחצן המכחול בהתחל

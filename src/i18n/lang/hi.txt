@@ -774,3 +774,71 @@ Off: Windows' own Start	बंद: Windows का अपना स्टार�
 The connected device's battery, in the Music tab	कनेक्ट किए गए डिवाइस की बैटरी, संगीत टैब में
 Windows key opens the Start pane	Windows कुंजी स्टार्ट पैन खोलती है
 Shows when it's muted or in use; a click mutes or unmutes it	म्यूट या उपयोग में होने पर दिखता है; क्लिक से म्यूट या अनम्यूट होता है
+3 tiles a row	हर पंक्ति में 3 टाइल
+4 tiles a row	हर पंक्ति में 4 टाइल
+A bell on the dock	डॉक पर घंटी
+A click opens the hardware pane	क्लिक से हार्डवेयर पैन खुलता है
+About {} left	लगभग {} बाकी
+Accent	एक्सेंट
+Account settings	खाता सेटिंग्स
+App settings and uninstall	ऐप सेटिंग्स और अनइंस्टॉल
+Back	वापस
+Best match	सबसे अच्छा मिलान
+Blur	धुंधलापन
+Blur {}%	धुंधलापन {}%
+Bottom colour	निचला रंग
+Charging	चार्ज हो रहा है
+Circle	गोला
+Click again to confirm	पुष्टि के लिए फिर क्लिक करें
+Computer Management	कंप्यूटर प्रबंधन
+Custom	कस्टम
+Dock panes	डॉक पैन
+Energy saver is on	ऊर्जा बचत चालू है
+Event Viewer	इवेंट व्यूअर
+File Explorer	फ़ाइल एक्सप्लोरर
+Frequently used	अक्सर उपयोग किए गए
+Gear instead of Wi-Fi	Wi-Fi की जगह गियर
+Grid	ग्रिड
+Hardware pane	हार्डवेयर पैन
+Hardware pane height	हार्डवेयर पैन की ऊँचाई
+Height	ऊँचाई
+How much shows through; 0 is solid	कितना आर-पार दिखे; 0 ठोस है
+Hue	रंगत
+Icon shape	आइकन का आकार
+List	सूची
+Lock	लॉक
+Move left	बाएँ ले जाएँ
+Move right	दाएँ ले जाएँ
+Move to front	सबसे आगे ले जाएँ
+Notifications button	सूचना बटन
+Off: it is in the battery pane only	बंद: केवल बैटरी पैन में
+On battery	बैटरी पर
+Open file location	फ़ाइल का स्थान खोलें
+Pin to Start	स्टार्ट पर पिन करें
+PixelPerch settings	PixelPerch सेटिंग्स
+Plugged in	प्लग इन है
+Recommended	अनुशंसित
+Right-click any app in All apps to pin it	सभी ऐप्स में किसी ऐप पर राइट-क्लिक करके पिन करें
+Run	रन
+Run as administrator	व्यवस्थापक के रूप में चलाएँ
+Screen time on the island too	स्क्रीन समय आइलैंड पर भी
+Search apps, settings and files	ऐप्स, सेटिंग्स और फ़ाइलें खोजें
+Search settings	सेटिंग्स खोजें
+Shut down	शट डाउन
+Sign out	साइन आउट
+Sleep	स्लीप
+Square	वर्ग
+Start layout	स्टार्ट लेआउट
+Start typing to search	खोजने के लिए टाइप करें
+Strength	तीव्रता
+System	सिस्टम
+Terminal	टर्मिनल
+Terminal (Admin)	टर्मिनल (व्यवस्थापक)
+The windows that open over the dock	डॉक के ऊपर खुलने वाली विंडो
+Theme's own accent	थीम का अपना एक्सेंट
+Tiles in a row	एक पंक्ति में टाइलें
+Top colour	ऊपरी रंग
+Unpin	अनपिन
+Up time: {}	चालू समय: {}
+What you open often shows up here	जो आप अक्सर खोलते हैं वह यहाँ दिखता है
+Your own colours: the brush button in Start	आपके रंग: स्टार्ट में ब्रश बटन

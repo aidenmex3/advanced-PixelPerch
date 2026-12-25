@@ -774,3 +774,71 @@ Off: Windows' own Start	Kapalı: Windows'un kendi Başlat menüsü
 The connected device's battery, in the Music tab	Bağlı cihazın pil düzeyi, Müzik sekmesinde
 Windows key opens the Start pane	Windows tuşu Başlat bölmesini açar
 Shows when it's muted or in use; a click mutes or unmutes it	Sessizdeyken veya kullanımdayken görünür. Tıklamak sesi kapatır veya açar
+3 tiles a row	Satırda 3 kutucuk
+4 tiles a row	Satırda 4 kutucuk
+A bell on the dock	Dock'ta bir zil
+A click opens the hardware pane	Tıklama donanım bölmesini açar
+About {} left	Yaklaşık {} kaldı
+Accent	Vurgu
+Account settings	Hesap ayarları
+App settings and uninstall	Uygulama ayarları ve kaldırma
+Back	Geri
+Best match	En iyi eşleşme
+Blur	Bulanıklık
+Blur {}%	Bulanıklık %{}
+Bottom colour	Alt renk
+Charging	Şarj oluyor
+Circle	Daire
+Click again to confirm	Onaylamak için tekrar tıklayın
+Computer Management	Bilgisayar Yönetimi
+Custom	Özel
+Dock panes	Dock bölmeleri
+Energy saver is on	Enerji tasarrufu açık
+Event Viewer	Olay Görüntüleyicisi
+File Explorer	Dosya Gezgini
+Frequently used	Sık kullanılanlar
+Gear instead of Wi-Fi	Wi-Fi yerine dişli
+Grid	Izgara
+Hardware pane	Donanım bölmesi
+Hardware pane height	Donanım bölmesi yüksekliği
+Height	Yükseklik
+How much shows through; 0 is solid	Arkasının ne kadar göründüğü; 0 opaktır
+Hue	Ton
+Icon shape	Simge şekli
+List	Liste
+Lock	Kilitle
+Move left	Sola taşı
+Move right	Sağa taşı
+Move to front	Başa taşı
+Notifications button	Bildirim düğmesi
+Off: it is in the battery pane only	Kapalı: yalnızca pil bölmesinde
+On battery	Pilde
+Open file location	Dosya konumunu aç
+Pin to Start	Başlat'a sabitle
+PixelPerch settings	PixelPerch ayarları
+Plugged in	Prize takılı
+Recommended	Önerilen
+Right-click any app in All apps to pin it	Sabitlemek için Tüm uygulamalar'da bir uygulamaya sağ tıklayın
+Run	Çalıştır
+Run as administrator	Yönetici olarak çalıştır
+Screen time on the island too	Ekran süresi adada da
+Search apps, settings and files	Uygulama, ayar ve dosya ara
+Search settings	Ayarlarda ara
+Shut down	Kapat
+Sign out	Oturumu kapat
+Sleep	Uyku
+Square	Kare
+Start layout	Başlat düzeni
+Start typing to search	Aramak için yazın
+Strength	Yoğunluk
+System	Sistem
+Terminal	Terminal
+Terminal (Admin)	Terminal (Yönetici)
+The windows that open over the dock	Dock'un üzerinde açılan pencereler
+Theme's own accent	Temanın kendi vurgusu
+Tiles in a row	Satırdaki kutucuklar
+Top colour	Üst renk
+Unpin	Sabitlemeyi kaldır
+Up time: {}	Açık kalma süresi: {}
+What you open often shows up here	Sık açtıklarınız burada görünür
+Your own colours: the brush button in Start	Kendi renkleriniz: Başlat'taki fırça düğmesi

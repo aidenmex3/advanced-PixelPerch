@@ -223,8 +223,6 @@ thread_local! {
     static CREATED_MSG: u32 = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
 }
 
-/// Win+X: Windows' quick link menu, what its own Start gives on a right-click.
-const WIN_X: [u16; 2] = [VK_LWIN.0, b'X' as u16];
 
 /// What a right-click on the dock opens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -860,6 +858,8 @@ impl Host {
             net_rates: self.live.as_ref().map(|l| l.rates),
             sound: self.sound.filter(|_| self.cfg.sound),
             quick: self.cfg.quick.shows(self.battery.is_some()),
+            bell: self.cfg.bell,
+            gear: self.cfg.hardware_icon,
             tasks,
             tray,
             chevron,
@@ -1444,10 +1444,15 @@ impl Host {
                     }
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
+                    // The gear opens the hardware pane in the network's place.
+                    Some(h @ BarHit::Net) if self.cfg.hardware_icon && !self.cfg.net_speed => {
+                        let at = self.middle_of(i, h);
+                        self.tx.send(AppEvent::OpenAtDock(DockOpen::Controls, at));
+                    }
                     Some(BarHit::Net) => self.toggle_speed(i),
                     Some(BarHit::Start) if self.start_was_open => winwatch::close_start(),
                     Some(BarHit::Search) if self.search_was_open => winwatch::close_search(),
-                    Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
+                    Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open, self.middle_of(i, h)),
                     None => {}
                 }
             }
@@ -1459,7 +1464,8 @@ impl Host {
                     self.launch_group(&group);
                 }
                 if self.bars[i].hit(x, y) == Some(BarHit::Clock) {
-                    self.tx.send(AppEvent::OpenAtDock(DockOpen::Notifications));
+                    let at = self.middle_of(i, BarHit::Clock);
+                    self.tx.send(AppEvent::OpenAtDock(DockOpen::Notifications, at));
                 }
             }
             // Over the speaker the wheel always turns the volume, as on Windows' bar.
@@ -1468,7 +1474,10 @@ impl Host {
                 self.tip.hide();
                 let (x, y) = point(lp);
                 match right_menu(self.bars[i].hit(x, y)) {
-                    RightMenu::WinX => send_keys(&WIN_X),
+                    RightMenu::WinX => {
+                        let at = self.middle_of(i, BarHit::Start);
+                        self.tx.send(AppEvent::OpenAtDock(DockOpen::StartMenu, at));
+                    }
                     RightMenu::Task(g) => self.task_menu(i, g),
                     RightMenu::Tray(k) => self.click_tray(i, k, msg),
                     RightMenu::Nothing => {}
@@ -1494,6 +1503,12 @@ impl Host {
     /// The window of the open menu or list, if any.
     fn open_flyout(&self) -> Option<isize> {
         self.flyout.as_ref().map(|f| f.flyout.hwnd.0 as isize)
+    }
+
+    /// The middle of a part of dock `i` on the screen.
+    fn middle_of(&self, i: usize, part: BarHit) -> Option<(i32, i32)> {
+        let r = self.bars[i].part_on_screen(part)?;
+        Some(((r.left + r.right) / 2, (r.top + r.bottom) / 2))
     }
 
     fn set_hover(&mut self, i: usize, part: Option<BarHit>) {
@@ -1572,12 +1587,13 @@ fn unheard_of(e: &ShellEvent, known: impl Fn(isize) -> bool) -> Option<isize> {
     (!known(w)).then_some(w)
 }
 
-fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: bool) {
+fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: bool, at: Option<(i32, i32)>) {
     let win = VK_LWIN.0;
     match h {
-        BarHit::Start => tx.send(AppEvent::OpenAtDock(DockOpen::Start)),
-        BarHit::Search => tx.send(AppEvent::OpenAtDock(DockOpen::Search)),
-        BarHit::Clock => tx.send(AppEvent::OpenAtDock(DockOpen::Calendar)),
+        BarHit::Start => tx.send(AppEvent::OpenAtDock(DockOpen::Start, at)),
+        BarHit::Search => tx.send(AppEvent::OpenAtDock(DockOpen::Search, at)),
+        BarHit::Clock => tx.send(AppEvent::OpenAtDock(DockOpen::Calendar, at)),
+        BarHit::Bell => tx.send(AppEvent::OpenAtDock(DockOpen::Notifications, at)),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
         BarHit::Mic => {
             if let Ok(audio) = crate::controls::audio::Audio::new()
@@ -1588,7 +1604,10 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
             }
         }
         BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
-            BatteryOpens::Island => tx.send(AppEvent::OpenAtDock(DockOpen::Controls)),
+            BatteryOpens::Island => {
+                let what = if h == BarHit::Battery { DockOpen::Battery } else { DockOpen::Controls };
+                tx.send(AppEvent::OpenAtDock(what, at));
+            }
             BatteryOpens::Windows => quick::toggle(quick_was_open),
         },
         BarHit::Task(_) | BarHit::More | BarHit::Tray(_) | BarHit::Chevron | BarHit::Lang | BarHit::Net => {}
@@ -1702,7 +1721,6 @@ mod tests {
         assert_eq!(right_menu(Some(BarHit::More)), RightMenu::Nothing);
         assert_eq!(right_menu(None), RightMenu::Dock, "an empty part keeps the dock's menu");
         assert_eq!(right_menu(Some(BarHit::Clock)), RightMenu::Dock);
-        assert_eq!(WIN_X, [VK_LWIN.0, b'X' as u16]);
     }
 
     #[test]

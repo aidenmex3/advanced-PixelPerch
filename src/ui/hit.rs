@@ -27,6 +27,8 @@ pub enum Action {
     Time(crate::screentime::panel::TimeAction),
     /// The dock's Start pane.
     Start(crate::pane::start::StartAction),
+    /// The pane for the panes' own look.
+    Look(crate::pane::personalize::LookAction),
     /// Opens an assistant from the AI tab.
     Ai(usize),
     /// One of the places the empty Music tab offers.
@@ -55,6 +57,7 @@ pub fn drag_action(base: &Action, f: f32, done: bool) -> Action {
     match base {
         Action::VolumeBar => Action::SetVolume(f),
         Action::Ctl(CtlAction::Slider(s)) => Action::Ctl(CtlAction::Slide(*s, f, done)),
+        Action::Look(crate::pane::personalize::LookAction::Slider(k)) => Action::Look(crate::pane::personalize::LookAction::Slide(*k, f, done)),
         _ if done => Action::Music(crate::music::MusicAction::Seek(f)),
         _ => Action::SeekPreview(f),
     }

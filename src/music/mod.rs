@@ -1,6 +1,7 @@
 //! Music: the media session (any app that publishes to Windows' media
 //! controls — browsers, Spotify, media players), its timeline, and the panel.
 
+pub mod aimp;
 pub mod empty;
 pub mod lyrics;
 pub mod panel;

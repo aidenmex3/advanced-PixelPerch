@@ -774,3 +774,71 @@ Off: Windows' own Start	关闭：使用 Windows 自带的开始菜单
 The connected device's battery, in the Music tab	在“音乐”标签页中显示已连接设备的电量
 Windows key opens the Start pane	Windows 键打开开始面板
 Shows when it's muted or in use; a click mutes or unmutes it	静音或使用中时显示；单击可静音或取消静音
+3 tiles a row	每行 3 个磁贴
+4 tiles a row	每行 4 个磁贴
+A bell on the dock	程序坞上的铃铛
+A click opens the hardware pane	单击打开硬件面板
+About {} left	大约还剩 {}
+Accent	强调色
+Account settings	账户设置
+App settings and uninstall	应用设置和卸载
+Back	返回
+Best match	最佳匹配
+Blur	模糊
+Blur {}%	模糊 {}%
+Bottom colour	底部颜色
+Charging	正在充电
+Circle	圆形
+Click again to confirm	再次单击以确认
+Computer Management	计算机管理
+Custom	自定义
+Dock panes	程序坞面板
+Energy saver is on	节能模式已开启
+Event Viewer	事件查看器
+File Explorer	文件资源管理器
+Frequently used	常用
+Gear instead of Wi-Fi	用齿轮代替 Wi-Fi
+Grid	网格
+Hardware pane	硬件面板
+Hardware pane height	硬件面板高度
+Height	高度
+How much shows through; 0 is solid	透出程度；0 为不透明
+Hue	色相
+Icon shape	图标形状
+List	列表
+Lock	锁定
+Move left	左移
+Move right	右移
+Move to front	移到最前
+Notifications button	通知按钮
+Off: it is in the battery pane only	关闭：仅在电池面板中
+On battery	使用电池
+Open file location	打开文件位置
+Pin to Start	固定到开始菜单
+PixelPerch settings	PixelPerch 设置
+Plugged in	已接通电源
+Recommended	推荐
+Right-click any app in All apps to pin it	在“所有应用”中右键单击应用即可固定
+Run	运行
+Run as administrator	以管理员身份运行
+Screen time on the island too	屏幕时间也显示在岛上
+Search apps, settings and files	搜索应用、设置和文件
+Search settings	搜索设置
+Shut down	关机
+Sign out	注销
+Sleep	睡眠
+Square	方形
+Start layout	开始菜单布局
+Start typing to search	输入以搜索
+Strength	饱和度
+System	系统
+Terminal	终端
+Terminal (Admin)	终端（管理员）
+The windows that open over the dock	在程序坞上方打开的窗口
+Theme's own accent	主题自带强调色
+Tiles in a row	每行磁贴数
+Top colour	顶部颜色
+Unpin	取消固定
+Up time: {}	运行时间：{}
+What you open often shows up here	常打开的内容会显示在这里
+Your own colours: the brush button in Start	自定义颜色：开始菜单中的画笔按钮

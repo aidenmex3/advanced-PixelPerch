@@ -774,3 +774,71 @@ Off: Windows' own Start	Desactivado: el Inicio de Windows
 The connected device's battery, in the Music tab	La batería del dispositivo conectado, en la pestaña Música
 Windows key opens the Start pane	La tecla Windows abre el panel de Inicio
 Shows when it's muted or in use; a click mutes or unmutes it	Se muestra si está silenciado o en uso; un clic lo silencia o lo activa
+3 tiles a row	3 mosaicos por fila
+4 tiles a row	4 mosaicos por fila
+A bell on the dock	Una campana en el dock
+A click opens the hardware pane	Un clic abre el panel de hardware
+About {} left	Quedan unos {}
+Accent	Énfasis
+Account settings	Configuración de la cuenta
+App settings and uninstall	Configuración y desinstalación de la app
+Back	Atrás
+Best match	Mejor coincidencia
+Blur	Desenfoque
+Blur {}%	Desenfoque {}%
+Bottom colour	Color inferior
+Charging	Cargando
+Circle	Círculo
+Click again to confirm	Haz clic otra vez para confirmar
+Computer Management	Administración de equipos
+Custom	Personalizado
+Dock panes	Paneles del dock
+Energy saver is on	El ahorro de energía está activado
+Event Viewer	Visor de eventos
+File Explorer	Explorador de archivos
+Frequently used	Usado con frecuencia
+Gear instead of Wi-Fi	Engranaje en lugar de Wi-Fi
+Grid	Cuadrícula
+Hardware pane	Panel de hardware
+Hardware pane height	Altura del panel de hardware
+Height	Altura
+How much shows through; 0 is solid	Cuánto se transparenta; 0 es opaco
+Hue	Tono
+Icon shape	Forma de los iconos
+List	Lista
+Lock	Bloquear
+Move left	Mover a la izquierda
+Move right	Mover a la derecha
+Move to front	Mover al principio
+Notifications button	Botón de notificaciones
+Off: it is in the battery pane only	Desactivado: solo en el panel de batería
+On battery	Con batería
+Open file location	Abrir ubicación del archivo
+Pin to Start	Anclar a Inicio
+PixelPerch settings	Configuración de PixelPerch
+Plugged in	Enchufado
+Recommended	Recomendado
+Right-click any app in All apps to pin it	Haz clic derecho en una app de Todas las apps para anclarla
+Run	Ejecutar
+Run as administrator	Ejecutar como administrador
+Screen time on the island too	Tiempo de pantalla también en la isla
+Search apps, settings and files	Buscar apps, configuración y archivos
+Search settings	Buscar en la configuración
+Shut down	Apagar
+Sign out	Cerrar sesión
+Sleep	Suspender
+Square	Cuadrado
+Start layout	Diseño de Inicio
+Start typing to search	Escribe para buscar
+Strength	Intensidad
+System	Sistema
+Terminal	Terminal
+Terminal (Admin)	Terminal (administrador)
+The windows that open over the dock	Las ventanas que se abren sobre el dock
+Theme's own accent	Énfasis propio del tema
+Tiles in a row	Mosaicos por fila
+Top colour	Color superior
+Unpin	Desanclar
+Up time: {}	Tiempo encendido: {}
+What you open often shows up here	Lo que abres a menudo aparece aquí
+Your own colours: the brush button in Start	Tus colores: el botón de pincel en Inicio

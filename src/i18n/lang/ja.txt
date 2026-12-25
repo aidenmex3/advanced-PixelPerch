@@ -774,3 +774,71 @@ Off: Windows' own Start	オフ: Windows 標準のスタート
 The connected device's battery, in the Music tab	接続中のデバイスのバッテリー残量を［ミュージック］タブに表示
 Windows key opens the Start pane	Windows キーでスタートパネルを開く
 Shows when it's muted or in use; a click mutes or unmutes it	ミュート中や使用中に表示。クリックでミュートを切り替え
+3 tiles a row	1 行に 3 タイル
+4 tiles a row	1 行に 4 タイル
+A bell on the dock	ドックのベル
+A click opens the hardware pane	クリックでハードウェアパネルを開く
+About {} left	残り約 {}
+Accent	アクセント
+Account settings	アカウントの設定
+App settings and uninstall	アプリの設定とアンインストール
+Back	戻る
+Best match	最も一致する結果
+Blur	ぼかし
+Blur {}%	ぼかし {}%
+Bottom colour	下の色
+Charging	充電中
+Circle	円
+Click again to confirm	もう一度クリックして確定
+Computer Management	コンピューターの管理
+Custom	カスタム
+Dock panes	ドックのパネル
+Energy saver is on	省エネがオン
+Event Viewer	イベント ビューアー
+File Explorer	エクスプローラー
+Frequently used	よく使うもの
+Gear instead of Wi-Fi	Wi-Fi の代わりに歯車
+Grid	グリッド
+Hardware pane	ハードウェアパネル
+Hardware pane height	ハードウェアパネルの高さ
+Height	高さ
+How much shows through; 0 is solid	透け具合（0 は不透明）
+Hue	色相
+Icon shape	アイコンの形
+List	一覧
+Lock	ロック
+Move left	左へ移動
+Move right	右へ移動
+Move to front	先頭へ移動
+Notifications button	通知ボタン
+Off: it is in the battery pane only	オフ: バッテリーパネルのみ
+On battery	バッテリー駆動
+Open file location	ファイルの場所を開く
+Pin to Start	スタートにピン留め
+PixelPerch settings	PixelPerch の設定
+Plugged in	電源に接続
+Recommended	おすすめ
+Right-click any app in All apps to pin it	［すべてのアプリ］で右クリックするとピン留めできます
+Run	ファイル名を指定して実行
+Run as administrator	管理者として実行
+Screen time on the island too	スクリーンタイムをアイランドにも表示
+Search apps, settings and files	アプリ、設定、ファイルを検索
+Search settings	設定を検索
+Shut down	シャットダウン
+Sign out	サインアウト
+Sleep	スリープ
+Square	四角
+Start layout	スタートのレイアウト
+Start typing to search	入力して検索
+Strength	鮮やかさ
+System	システム
+Terminal	ターミナル
+Terminal (Admin)	ターミナル（管理者）
+The windows that open over the dock	ドックの上に開くウィンドウ
+Theme's own accent	テーマのアクセント
+Tiles in a row	1 行のタイル数
+Top colour	上の色
+Unpin	ピン留めを外す
+Up time: {}	稼働時間: {}
+What you open often shows up here	よく開くものがここに表示されます
+Your own colours: the brush button in Start	好みの色: スタートの筆ボタン

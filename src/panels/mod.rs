@@ -194,6 +194,16 @@ pub trait Panel {
     }
     /// Where the pointer is (before a wheel turn).
     fn on_hover(&mut self, _x: f32, _y: f32) {}
+
+    /// Where the slider behind `a` stands, for the wheel over it.
+    fn slider_level(&self, _a: &crate::ui::hit::Action) -> Option<f32> {
+        None
+    }
+
+    /// Minutes in front this week by app name, where the tab counts them.
+    fn minutes_this_week(&self) -> std::collections::HashMap<String, u32> {
+        Default::default()
+    }
     /// In use though the pointer is elsewhere: the island stays open.
     fn holds_open(&self) -> bool {
         false

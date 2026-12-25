@@ -211,6 +211,12 @@ impl Panel for TimePanel {
         PanelId::ScreenTime
     }
 
+    /// Minutes in front this week, by app name in small letters.
+    fn minutes_this_week(&self) -> std::collections::HashMap<String, u32> {
+        let Some(c) = &self.counter else { return Default::default() };
+        c.log().apps(week(Day::today().number())).into_iter().map(|u| (u.name.to_lowercase(), u32::try_from(u.front / 60_000).unwrap_or(u32::MAX))).collect()
+    }
+
     fn on_open(&mut self, ctx: &mut Ctx) {
         self.read(ctx);
         self.shown = Shown::Today;

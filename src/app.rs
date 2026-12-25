@@ -173,6 +173,9 @@ pub struct App {
     pane_closed: Option<(crate::pane::PaneKind, u64)>,
     pane_scroll: Option<crate::ui::scroll::ScrollInfo>,
     start_panel: crate::pane::start::StartPanel,
+    personalize: crate::pane::personalize::Personalize,
+    /// The screen time, kept counting while it has no tab on the island.
+    activity: Option<Box<dyn Panel>>,
     /// Listens for the Windows key on its own.
     win_key: Option<crate::window::keyhook::KeyHook>,
     /// An interrupted spring also posts a completion. Only the last one can restore the clip.
@@ -466,7 +469,11 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<(&str, &str)> {
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
     // The dock's battery opens Windows' quick settings instead.
     let windows_quick = cfg.taskbar.enabled && cfg.taskbar.battery == crate::config::BatteryOpens::Windows;
-    let order: Vec<PanelId> = panel_order(&cfg.panels).into_iter().filter(|id| !(windows_quick && *id == PanelId::Controls)).collect();
+    let order: Vec<PanelId> = panel_order(&cfg.panels)
+        .into_iter()
+        .filter(|id| !(windows_quick && *id == PanelId::Controls))
+        .filter(|id| cfg.pane.activity_on_island || *id != PanelId::ScreenTime)
+        .collect();
     if order.is_empty() { vec![PanelId::Music] } else { order }
 }
 
@@ -510,7 +517,8 @@ impl App {
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
         crate::music::session::set_player(&cfg.music.player);
-        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        let island = panel_ids(&cfg);
+        let panels = arrange_panels(&island, Vec::new(), &tx);
         config::watch::spawn(config::data_dir(), tx.clone());
         crate::render::lost::tell(hwnd);
         let mut app = App {
@@ -536,6 +544,8 @@ impl App {
             pane_closed: None,
             pane_scroll: None,
             start_panel: crate::pane::start::StartPanel::new(),
+            personalize: Default::default(),
+            activity: None,
             win_key: None,
             shape_animations: 0,
             shrinking: false,
@@ -588,6 +598,7 @@ impl App {
             taskbar_created,
             mutex,
         };
+        app.keep_activity(&island, &mut Vec::new());
         app.resize_content()?;
         taskbar::sync(&app.cfg.current, &app.dev, &app.tx);
         app.update_foreground_watch();
@@ -1632,7 +1643,7 @@ impl App {
                 }
             }
             AppEvent::Run(cmd) => self.run_tray(cmd),
-            AppEvent::OpenAtDock(what) => self.open_at_dock(what),
+            AppEvent::OpenAtDock(what, at) => self.open_at_dock(what, at),
             AppEvent::CloseIsland => {
                 self.close_pane();
                 self.collapse();
@@ -1820,7 +1831,10 @@ impl App {
         if new_order != old_order {
             self.tab_slide = TabSlide::default();
             let active_id = old_order.get(self.active).copied();
-            let old = std::mem::take(&mut self.panels);
+            let mut old = std::mem::take(&mut self.panels);
+            // Never two counters: the one there is moves over.
+            old.extend(self.activity.take());
+            self.keep_activity(&new_order, &mut old);
             self.panels = arrange_panels(&new_order, old, &self.tx);
             self.active = active_id.and_then(|id| self.panels.iter().position(|p| p.id() == id)).unwrap_or(0);
         }
@@ -1841,6 +1855,17 @@ impl App {
         self.update_hotkeys();
         self.redraw();
         self.draw_pane();
+    }
+
+    /// Holds on to the screen time when the island has no tab for it.
+    fn keep_activity(&mut self, island: &[PanelId], old: &mut Vec<Box<dyn Panel>>) {
+        if island.contains(&PanelId::ScreenTime) || cfg!(test) {
+            return;
+        }
+        self.activity = Some(match old.iter().position(|p| p.id() == PanelId::ScreenTime) {
+            Some(i) => old.swap_remove(i),
+            None => make_panel(PanelId::ScreenTime, &self.tx),
+        });
     }
 
     fn set_paused(&mut self, paused: bool) {

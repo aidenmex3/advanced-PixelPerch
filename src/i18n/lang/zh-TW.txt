@@ -774,3 +774,71 @@ Off: Windows' own Start	關閉：使用 Windows 內建的開始功能表
 The connected device's battery, in the Music tab	在「音樂」分頁中顯示已連線裝置的電量
 Windows key opens the Start pane	Windows 鍵開啟開始面板
 Shows when it's muted or in use; a click mutes or unmutes it	靜音或使用中時顯示；按一下可靜音或取消靜音
+3 tiles a row	每列 3 個磚
+4 tiles a row	每列 4 個磚
+A bell on the dock	Dock 上的鈴鐺
+A click opens the hardware pane	按一下開啟硬體面板
+About {} left	大約還剩 {}
+Accent	強調色
+Account settings	帳戶設定
+App settings and uninstall	應用程式設定與解除安裝
+Back	返回
+Best match	最佳比對
+Blur	模糊
+Blur {}%	模糊 {}%
+Bottom colour	底部色彩
+Charging	充電中
+Circle	圓形
+Click again to confirm	再按一下以確認
+Computer Management	電腦管理
+Custom	自訂
+Dock panes	Dock 面板
+Energy saver is on	節能模式已開啟
+Event Viewer	事件檢視器
+File Explorer	檔案總管
+Frequently used	常用
+Gear instead of Wi-Fi	以齒輪取代 Wi-Fi
+Grid	格線
+Hardware pane	硬體面板
+Hardware pane height	硬體面板高度
+Height	高度
+How much shows through; 0 is solid	透出程度；0 為不透明
+Hue	色相
+Icon shape	圖示形狀
+List	清單
+Lock	鎖定
+Move left	左移
+Move right	右移
+Move to front	移到最前
+Notifications button	通知按鈕
+Off: it is in the battery pane only	關閉：僅在電池面板中
+On battery	使用電池
+Open file location	開啟檔案位置
+Pin to Start	釘選到開始
+PixelPerch settings	PixelPerch 設定
+Plugged in	已接上電源
+Recommended	建議
+Right-click any app in All apps to pin it	在「所有應用程式」中以右鍵按一下即可釘選
+Run	執行
+Run as administrator	以系統管理員身分執行
+Screen time on the island too	螢幕時間也顯示在島上
+Search apps, settings and files	搜尋應用程式、設定和檔案
+Search settings	搜尋設定
+Shut down	關機
+Sign out	登出
+Sleep	睡眠
+Square	方形
+Start layout	開始版面配置
+Start typing to search	輸入即可搜尋
+Strength	飽和度
+System	系統
+Terminal	終端機
+Terminal (Admin)	終端機（系統管理員）
+The windows that open over the dock	在 Dock 上方開啟的視窗
+Theme's own accent	佈景主題的強調色
+Tiles in a row	每列磚數
+Top colour	頂部色彩
+Unpin	取消釘選
+Up time: {}	運作時間：{}
+What you open often shows up here	常開啟的項目會顯示在這裡
+Your own colours: the brush button in Start	自訂色彩：開始中的筆刷按鈕

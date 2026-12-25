@@ -2,14 +2,21 @@
 +{} more
 0 min
 1 event
+3 tiles a row
+4 tiles a row
 7 days
+A bell on the dock
+A click opens the hardware pane
 A note before events
 A thin strip at the end of the dock
 AI
 AI apps on this PC, a website, or any program
 About this PC
+About {} left
+Accent
 Accent colour
 Accessibility
+Account settings
 Activation
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
@@ -27,6 +34,7 @@ Always show clock in fullscreen
 Animation speed
 Anime
 App
+App settings and uninstall
 Appearance
 Apps listed in the Task Manager tab
 Apps not kept
@@ -38,10 +46,12 @@ Assistants
 Auto
 Auto-hide
 Automatic
+Back
 Background
 Backup
 Battery opens
 Behaviour
+Best match
 Black
 Bluetooth
 Bluetooth and devices
@@ -49,7 +59,10 @@ Bluetooth battery
 Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
+Blur
+Blur {}%
 Bottom
+Bottom colour
 Brightness
 Brightness can't be changed on this screen
 Built-in screen
@@ -65,9 +78,11 @@ Cast
 Centred
 Change
 Changing…
+Charging
 Check for updates
 Checking the link…
 Choose files
+Circle
 City
 Clear
 Clear all
@@ -76,6 +91,7 @@ Clear sky
 Clear unpinned?
 Clear?
 Click
+Click again to confirm
 Click one to show or hide it in the AI tab
 Click to add
 Clicking an item also pastes it where you were typing
@@ -99,6 +115,7 @@ Cloudy
 Color filters
 Colors
 Colours of the island
+Computer Management
 Connect
 Connected
 Connected, secured
@@ -121,6 +138,7 @@ Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Shift+Space
 Ctrl+Space
+Custom
 DISK
 Daily
 Data & about
@@ -138,6 +156,7 @@ Disconnect
 Disconnected
 Disk Management
 Display
+Dock panes
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
@@ -152,13 +171,16 @@ Empty pill
 End
 End task
 Energy saver
+Energy saver is on
 Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Environment variables
+Event Viewer
 Events from the calendars you use
 Every screen
 Export
 Extend
 Fetched from LRCLIB using only the song title and artist
+File Explorer
 File shelf
 Files
 Find an app
@@ -180,6 +202,7 @@ Forest
 Found 1 event in {} ✓
 Found {} events in {} ✓
 Frequent
+Frequently used
 From the section you switch "Daily" on for in the Wallpapers tab
 From the top
 Full over maximised windows
@@ -189,6 +212,7 @@ Game Mode
 Games and videos get the whole screen
 Gap from edge
 Gap from top
+Gear instead of Wi-Fi
 General
 Get LibreOffice
 Getting today's pictures…
@@ -197,11 +221,15 @@ GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
+Grid
 Group Policy
 Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
+Hardware pane
+Hardware pane height
 Heavy rain
+Height
 Hidden
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
@@ -214,10 +242,13 @@ How fast the dock moves
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
+How much shows through; 0 is solid
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
+Hue
 IME mode
+Icon shape
 Icon size
 Icon zoom
 Icons grow under the pointer
@@ -266,10 +297,12 @@ LibreOffice took too long
 Light
 Line on Show desktop
 Links
+List
 Live captions
 Loading controls…
 Local Security Policy
 Location
+Lock
 Lock screen
 Look for updates
 Looking for apps on this PC…
@@ -306,6 +339,9 @@ More files
 Mostly clear
 Mouse
 Move
+Move left
+Move right
+Move to front
 Multitasking
 Music
 Muted
@@ -371,6 +407,7 @@ Nothing to do
 Notification access is off
 Notifications
 Notifications aren't set up: {}. You can do it later in the Notifications tab.
+Notifications button
 Notifications couldn't be set up: {}
 Notifications in the island
 Notifications need your permission
@@ -380,6 +417,7 @@ Ocean
 Of the words in the island, the dock and Settings
 Off
 Off: Windows' own Start
+Off: it is in the battery pane only
 Off: nothing is counted. It never leaves your PC.
 Off: the Windows key still opens Start
 Office couldn't be started
@@ -387,6 +425,7 @@ Office couldn't convert that file
 Office took too long
 On
 On GitHub, every hour; they are installed when you say so
+On battery
 On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
@@ -405,6 +444,7 @@ Open after hovering
 Open config file
 Open corners
 Open data folder
+Open file location
 Open height
 Open island
 Open island key
@@ -427,6 +467,7 @@ Paused
 Permission wasn't given
 Photos
 Pick an area or a window, from any app
+Pin to Start
 Pin to taskbar
 Pinned
 Pinned items are always kept
@@ -438,10 +479,12 @@ PixelPerch is still in use: {}
 PixelPerch is still running and couldn't be closed: {}
 PixelPerch isn't in that folder any more
 PixelPerch needs Windows 11, or Windows 10 version 2004 or later.
+PixelPerch settings
 PixelPerch's controls on the island, or Windows' quick settings
 PixelPerch's own dock
 Player doesn't report progress
 Player to follow
+Plugged in
 Point at the closed island, or click it
 Pop up when Windows' banners are off
 Popup time
@@ -465,6 +508,7 @@ RAM
 Rain
 Ready to paste; each one is saved in your Screenshots folder too
 Recent
+Recommended
 Recovery
 Reminder
 Remote Desktop
@@ -477,7 +521,10 @@ Restart
 Restore
 Restore and restart
 Right
+Right-click any app in All apps to pin it
 Rose
+Run
+Run as administrator
 Same as Windows
 Saved as {}
 Saved just now
@@ -486,6 +533,7 @@ Saved. Anyone who has the file can read the notes in it.
 Say Yes when Windows asks
 Screen
 Screen time
+Screen time on the island too
 Screen {}
 Screens
 Screenshot
@@ -493,8 +541,10 @@ Screenshot key
 Screenshot taken
 Scroll over the dock to turn the volume
 Search
+Search apps, settings and files
 Search key
 Search on the dock
+Search settings
 Search the web for “{}”
 Second screen only
 Secured
@@ -519,9 +569,12 @@ Shown beside the time; Windows means your short date
 Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click mutes or unmutes it
 Shrink to a thin line so it never covers tabs
+Shut down
 Side
+Sign out
 Sign-in options
 Size
+Sleep
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -533,11 +586,14 @@ Sound output
 Space
 Space between an island dock and the screen edge
 Speakers
+Square
 Start
 Start at the top and add below, or centred along the side
 Start button
+Start layout
 Start on the dock
 Start settings
+Start typing to search
 Start with Windows
 Startup apps
 Startup, updates and where the island shows
@@ -545,9 +601,11 @@ Sticky keys
 Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
+Strength
 Sunset
 Support PixelPerch
 Synced lyrics
+System
 System properties
 Tabs
 Task Manager
@@ -557,6 +615,8 @@ Taskbar
 Taskbar settings
 Tasks
 Temperature
+Terminal
+Terminal (Admin)
 Text
 Text size
 That PDF can't be read
@@ -590,8 +650,10 @@ The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
 The weather service didn't answer
 The window couldn't be opened.
+The windows that open over the dock
 Their copies stay out of the history
 Theme
+Theme's own accent
 Theme, shape and size of the island
 Themes
 Themes without an accent of their own use it, and follow when it changes
@@ -614,6 +676,7 @@ This is the newest
 This needs Microsoft Office or LibreOffice
 This replaces your settings, notes, tasks and reminders.
 Thunderstorm
+Tiles in a row
 Time's up
 Timer
 To drag out again anywhere
@@ -625,6 +688,7 @@ Todo
 Tomorrow
 Tools
 Top
+Top colour
 Touchpad
 Town or city
 Tray icons
@@ -641,10 +705,12 @@ Typing
 Under the record: the apps' icons, without their names
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.
 Unknown title
+Unpin
 Unpin from taskbar
 Unread badges
 Until {}
 Untitled window
+Up time: {}
 Up to 8 calendars can be followed.
 Update
 Update ready
@@ -670,6 +736,7 @@ Weekday
 What drops down from the island
 What the closed island shows
 What you copy, kept for later
+What you open often shows up here
 Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
@@ -730,6 +797,7 @@ Yesterday
 You're all caught up
 Your calendars
 Your info
+Your own colours: the brush button in Start
 Your {} minute timer
 Yours
 admin

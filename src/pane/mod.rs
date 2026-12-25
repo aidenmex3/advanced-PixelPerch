@@ -3,7 +3,12 @@
 //! left where it is. The app draws into it and handles its input
 //! (`app/pane_host.rs`).
 
+pub mod battery;
+pub mod look;
+pub mod personalize;
+pub mod smart;
 pub mod start;
+pub mod usage;
 pub mod winkey;
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
@@ -16,7 +21,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
 
-use crate::config::Theme;
+use crate::config::{PaneCfg, Theme};
 use crate::layout::RectI;
 use crate::monitors::MonitorInfo;
 use crate::render::device::RenderDevice;
@@ -33,20 +38,35 @@ const GAP: f32 = 10.0;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PaneKind {
     Start,
+    Search,
+    /// Start's right-click menu.
+    Menu,
     Hardware,
     Calendar,
     Notifications,
+    Battery,
+    Personalize,
 }
 
 impl PaneKind {
     /// The size asked for (DIP).
-    pub fn size(self) -> (f32, f32) {
+    pub fn size(self, cfg: &PaneCfg) -> (f32, f32) {
         match self {
-            PaneKind::Start => (600.0, 620.0),
-            PaneKind::Hardware => (420.0, 700.0),
+            PaneKind::Start => (680.0, 720.0),
+            PaneKind::Search => (700.0, 560.0),
+            PaneKind::Menu => (260.0, 600.0),
+            PaneKind::Hardware => (460.0, cfg.hardware_height.clamp(600.0, 1000.0)),
             PaneKind::Calendar => (600.0, 420.0),
-            PaneKind::Notifications => (400.0, 520.0),
+            // The screen's whole height, as Windows' old action centre.
+            PaneKind::Notifications => (400.0, 4000.0),
+            PaneKind::Battery => (660.0, 700.0),
+            PaneKind::Personalize => (460.0, 700.0),
         }
+    }
+
+    /// The panes that have a search field to type into.
+    pub fn types(self) -> bool {
+        matches!(self, PaneKind::Start | PaneKind::Search)
     }
 }
 
@@ -83,14 +103,25 @@ pub struct Pane {
     pub size: (f32, f32),
     pub hits: Vec<HitRegion>,
     pub dragging: Option<(crate::layout::RectF, Action)>,
+    /// What the pointer is over, and how far its highlight has faded in.
+    pub hover: Option<crate::layout::RectF>,
+    pub glow: f32,
+    /// Where the pointer was last (DIP).
+    pub pointer: (f32, f32),
+    /// Counts the animation's frames.
+    pub tick: u32,
 }
 
 impl Pane {
     /// A hidden pane; `app` is the window whose `App` handles its input.
-    pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, mon: &MonitorInfo, at: (i32, i32), bar: f32, app: HWND) -> Result<Pane> {
+    #[allow(clippy::too_many_arguments)]
+    pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, size: (f32, f32), mon: &MonitorInfo, at: (i32, i32), bar: f32, app: HWND) -> Result<Pane> {
         register_class();
         let s = mon.scale;
-        let r = place(mon.rect, s, at, bar, kind.size(), kind != PaneKind::Start);
+        // Notifications stand at the screen's far side; the rest over what
+        // was clicked.
+        let at = if kind == PaneKind::Notifications { (if crate::i18n::rtl() { mon.rect.left } else { mon.rect.right }, at.1) } else { at };
+        let r = place(mon.rect, s, at, bar, size, true);
         let (w, h) = (r.width(), r.height());
         let hwnd = unsafe {
             CreateWindowExW(
@@ -122,7 +153,19 @@ impl Pane {
             Ok::<_, windows::core::Error>(visual)
         })();
         match built {
-            Ok(visual) => Ok(Pane { hwnd, kind, visual, scale: s, size: (w as f32 / s, h as f32 / s), hits: Vec::new(), dragging: None }),
+            Ok(visual) => Ok(Pane {
+                hwnd,
+                kind,
+                visual,
+                scale: s,
+                size: (w as f32 / s, h as f32 / s),
+                hits: Vec::new(),
+                dragging: None,
+                hover: None,
+                glow: 0.0,
+                pointer: (-1.0, -1.0),
+                tick: 0,
+            }),
             Err(e) => {
                 unsafe {
                     let _ = DestroyWindow(hwnd);
@@ -198,7 +241,7 @@ mod tests {
     fn panes_stay_on_screen_and_clear_of_the_dock() {
         let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
         for at in [(5, 1060), (960, 1060), (1915, 1060)] {
-            let r = place(screen, 1.0, at, 54.0, PaneKind::Start.size(), false);
+            let r = place(screen, 1.0, at, 54.0, PaneKind::Start.size(&PaneCfg::default()), true);
             assert!(r.left >= 0 && r.right <= 1920 && r.top >= 0 && r.bottom <= 1026, "{r:?}");
         }
     }

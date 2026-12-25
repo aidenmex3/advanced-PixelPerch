@@ -11,8 +11,16 @@ here, change it here too.
 
 The `panes` branch differs from what "Decisions already made" says about Start,
 Search and dock flyouts: the dock opens windows of its own (`src/pane/`,
-`src/app/pane_host.rs`) for Start and search, hardware controls, calendar and
-notifications. It has been type-checked for Windows, but not yet run there.
+`src/app/pane_host.rs`) for Start, search, the Start button's right-click menu,
+hardware controls, battery, calendar, notifications and the panes' looks. Each
+is centred over what was clicked, except notifications, at the screen's far
+side. Their settings are `[pane]`, on Settings' "Dock panes" page. Search ranks
+by name and use (`pane/smart.rs`, `data\usage.json`). Screen time is in the
+battery pane and off the island unless `activity_on_island`. AIMP is asked
+directly (`music/aimp.rs`), as it need not show in Windows' media controls.
+
+Type-checked for Windows, and the language tests pass; it has not been run on
+Windows from here, and most new tests have only been compiled.
 
 ## Commands
 

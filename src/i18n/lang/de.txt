@@ -774,3 +774,71 @@ Off: Windows' own Start	Aus: das Startmenü von Windows
 The connected device's battery, in the Music tab	Der Akkustand des verbundenen Geräts, im Tab „Musik“
 Windows key opens the Start pane	Windows-Taste öffnet den Startbereich
 Shows when it's muted or in use; a click mutes or unmutes it	Bei Stummschaltung oder Nutzung sichtbar. Ein Klick schaltet stumm oder wieder ein
+3 tiles a row	3 Kacheln pro Reihe
+4 tiles a row	4 Kacheln pro Reihe
+A bell on the dock	Eine Glocke im Dock
+A click opens the hardware pane	Ein Klick öffnet den Hardwarebereich
+About {} left	Noch etwa {}
+Accent	Akzent
+Account settings	Kontoeinstellungen
+App settings and uninstall	App-Einstellungen und Deinstallation
+Back	Zurück
+Best match	Beste Übereinstimmung
+Blur	Unschärfe
+Blur {}%	Unschärfe {}%
+Bottom colour	Untere Farbe
+Charging	Wird geladen
+Circle	Kreis
+Click again to confirm	Zum Bestätigen erneut klicken
+Computer Management	Computerverwaltung
+Custom	Eigene
+Dock panes	Dock-Bereiche
+Energy saver is on	Energiesparmodus ist an
+Event Viewer	Ereignisanzeige
+File Explorer	Datei-Explorer
+Frequently used	Häufig verwendet
+Gear instead of Wi-Fi	Zahnrad statt WLAN
+Grid	Raster
+Hardware pane	Hardwarebereich
+Hardware pane height	Höhe des Hardwarebereichs
+Height	Höhe
+How much shows through; 0 is solid	Wie viel durchscheint; 0 ist deckend
+Hue	Farbton
+Icon shape	Symbolform
+List	Liste
+Lock	Sperren
+Move left	Nach links
+Move right	Nach rechts
+Move to front	Nach vorn
+Notifications button	Benachrichtigungsknopf
+Off: it is in the battery pane only	Aus: nur im Akkubereich
+On battery	Akkubetrieb
+Open file location	Speicherort öffnen
+Pin to Start	An Start anheften
+PixelPerch settings	PixelPerch-Einstellungen
+Plugged in	Am Netz
+Recommended	Empfohlen
+Right-click any app in All apps to pin it	Rechtsklick auf eine App unter Alle Apps heftet sie an
+Run	Ausführen
+Run as administrator	Als Administrator ausführen
+Screen time on the island too	Bildschirmzeit auch auf der Insel
+Search apps, settings and files	Apps, Einstellungen und Dateien suchen
+Search settings	Einstellungen suchen
+Shut down	Herunterfahren
+Sign out	Abmelden
+Sleep	Energie sparen
+Square	Quadrat
+Start layout	Start-Layout
+Start typing to search	Zum Suchen tippen
+Strength	Sättigung
+System	System
+Terminal	Terminal
+Terminal (Admin)	Terminal (Administrator)
+The windows that open over the dock	Die Fenster, die über dem Dock aufgehen
+Theme's own accent	Eigener Akzent des Designs
+Tiles in a row	Kacheln in einer Reihe
+Top colour	Obere Farbe
+Unpin	Lösen
+Up time: {}	Laufzeit: {}
+What you open often shows up here	Was du oft öffnest, erscheint hier
+Your own colours: the brush button in Start	Eigene Farben: der Pinselknopf in Start

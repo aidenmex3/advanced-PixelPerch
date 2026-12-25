@@ -698,6 +698,10 @@ pub struct TaskbarCfg {
     pub search: bool,
     /// The microphone's button; a click mutes or unmutes it.
     pub mic: bool,
+    /// A bell that opens the notifications pane.
+    pub bell: bool,
+    /// A gear in place of the Wi-Fi icon; a click opens the hardware pane.
+    pub hardware_icon: bool,
     /// The network's button; a click shows its speed.
     pub network: bool,
     /// The network's speed always shows beside its icon, not only on a click.
@@ -762,6 +766,8 @@ impl Default for TaskbarCfg {
             desktop_line: true,
             search: true,
             mic: false,
+            bell: true,
+            hardware_icon: true,
             network: true,
             net_speed: false,
             sound: true,
@@ -894,11 +900,86 @@ pub struct PaneCfg {
     pub pinned: Vec<String>,
     /// The hardware pane's tiles in order; empty shows all of them.
     pub tiles: Vec<String>,
+    /// How Start is laid out.
+    pub start_style: StartStyle,
+    /// The shape behind the icons of pinned apps.
+    pub tile_shape: TileShape,
+    /// How much shows through the panes, blurred (0 is solid).
+    pub blur: f32,
+    /// The panes' background colours.
+    pub gradient: Gradient,
+    /// "#RRGGBB", used with `gradient = "custom"`.
+    pub color: String,
+    pub color2: String,
+    /// "#RRGGBB"; empty keeps the theme's.
+    pub accent: String,
+    pub hardware_height: f32,
+    pub columns: Columns,
+    /// Screen time also has its tab on the island; else it is only in the
+    /// battery pane.
+    pub activity_on_island: bool,
+}
+
+/// An option kept in the settings file by the name given.
+macro_rules! option {
+    ($name:ident { $($v:ident = $s:literal),+ }) => {
+        #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Deserialize)]
+        pub enum $name {
+            #[default]
+            $(#[serde(rename = $s)] $v),+
+        }
+
+        impl $name {
+            pub fn name(self) -> &'static str {
+                match self {
+                    $($name::$v => $s),+
+                }
+            }
+        }
+    };
+}
+
+option!(StartStyle { Windows = "windows", Grid = "grid", List = "list" });
+option!(TileShape { Windows = "windows", Circle = "circle", Square = "square" });
+option!(Gradient { Theme = "theme", Ocean = "ocean", Sunset = "sunset", Forest = "forest", Violet = "violet", Custom = "custom" });
+option!(Columns { Three = "3", Four = "4" });
+
+impl Columns {
+    pub fn count(self) -> usize {
+        match self {
+            Columns::Three => 3,
+            Columns::Four => 4,
+        }
+    }
+}
+
+/// "#RRGGBB" as a colour.
+pub fn hex_colour(text: &str) -> Option<Rgba> {
+    let h = text.strip_prefix('#')?;
+    if h.len() != 6 || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let v = u32::from_str_radix(h, 16).ok()?;
+    Some(Rgba((v >> 16) as u8, (v >> 8) as u8, v as u8, 0xFF))
 }
 
 impl Default for PaneCfg {
     fn default() -> Self {
-        PaneCfg { win_key: true, pinned: Vec::new(), tiles: Vec::new() }
+        PaneCfg {
+            win_key: true,
+            pinned: Vec::new(),
+            tiles: Vec::new(),
+            start_style: StartStyle::Windows,
+            tile_shape: TileShape::Windows,
+            blur: 40.0,
+            gradient: Gradient::Theme,
+            color: "#1E3A5F".into(),
+            color2: "#3B1E5F".into(),
+            accent: String::new(),
+            hardware_height: 820.0,
+            columns: Columns::Three,
+            activity_on_island: false,
+        }
     }
 }
 

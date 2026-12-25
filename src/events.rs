@@ -52,6 +52,10 @@ pub enum DockOpen {
     Notifications,
     Start,
     Search,
+    /// Start's right-click menu.
+    StartMenu,
+    Battery,
+    Personalize,
 }
 
 #[derive(Debug)]
@@ -110,7 +114,8 @@ pub enum AppEvent {
     /// A command picked from the dock's own menu (as from the tray icon's).
     Run(crate::window::tray::TrayCommand),
     /// A dock button was clicked: open its pane.
-    OpenAtDock(DockOpen),
+    /// The second part is the middle of the dock's button that was clicked.
+    OpenAtDock(DockOpen, Option<(i32, i32)>),
     /// Found by the Search tab's background threads.
     Search(crate::search::News),
     /// A file was loaded for the preview.
