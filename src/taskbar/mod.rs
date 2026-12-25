@@ -205,6 +205,11 @@ enum Deferred {
     Number(usize, bool),
 }
 
+/// The screen edge the dock is on; `None` without a dock, or while it is busy.
+pub fn side() -> Option<geometry::Side> {
+    HOST.with(|h| h.try_borrow().ok()?.as_ref().map(|h| h.side))
+}
+
 thread_local! {
     static HOST: RefCell<Option<Host>> = const { RefCell::new(None) };
     /// True while the host runs; see the module notes.
