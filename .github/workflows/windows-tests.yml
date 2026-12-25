@@ -1,0 +1,38 @@
+# Runs the tests on a real Windows, for this branch's code and for main, and
+# puts what failed into annotations.
+name: Windows tests
+
+on:
+  push:
+    branches: [ci/windows-tests]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [ci/windows-tests, main]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - name: Test
+        shell: bash
+        run: |
+          rustup update stable --no-self-update && rustup default stable
+          set +e
+          cargo test --no-fail-fast > test.log 2>&1
+          code=$?
+          cat test.log
+          report() { python -c 'import sys; t=sys.stdin.read()[-60000:]; print("::%s title=%s::%s" % (sys.argv[1], sys.argv[2], t.replace("%","%25").replace("\r","").replace("\n","%0A")))' "$1" "$2"; }
+          grep -E "^test result|FAILED|^running|Caused by|process didn|exit code|^error" test.log | report notice "Summary, exit $code"
+          if [ $code != 0 ]; then
+            awk '/^failures:/{p=1} p' test.log | head -c 40000 | report error "Failures"
+            tail -n 60 test.log | report error "End of log"
+          fi
+          exit $code
