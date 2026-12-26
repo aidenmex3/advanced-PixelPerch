@@ -951,6 +951,9 @@ pub struct PaneCfg {
     pub tile_shape: TileShape,
     /// How solid the panes are, in percent.
     pub opacity: f32,
+    /// `opacity`'s name and measure until 2026-12: how much showed through.
+    /// Read so that an older config still loads.
+    pub blur: Option<f32>,
     /// Quick settings as Windows lays them out, or as a phone does.
     pub quick_style: QuickStyle,
     /// The size of the shortcuts' icons in Start.
@@ -1057,6 +1060,7 @@ impl Default for PaneCfg {
             start_style: StartStyle::Windows,
             tile_shape: TileShape::Windows,
             opacity: 70.0,
+            blur: None,
             quick_style: QuickStyle::Windows,
             tile_size: 40.0,
             gradient: Gradient::Theme,
@@ -1215,6 +1219,11 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         line: e.span().map(|s| text[..s.start.min(text.len())].matches('\n').count() + 1),
         message: e.message().to_string(),
     })?;
+    if let Some(old) = cfg.pane.blur.take()
+        && cfg.pane.opacity == PaneCfg::default().opacity
+    {
+        cfg.pane.opacity = (100.0 - old.clamp(0.0, 100.0) * 200.0 / 255.0).round();
+    }
     cfg.add_builtin_themes();
     accent::apply(&mut cfg, text);
     let (pane, blur) = (cfg.pane.clone(), cfg.general.blur);
@@ -1258,6 +1267,14 @@ impl ConfigHolder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_config_with_the_old_blur_still_loads_and_keeps_its_look() {
+        let pane = |t: &str| parse(t).expect("loads").pane;
+        assert_eq!((pane("[pane]\nblur = 0").opacity, pane("[pane]\nblur = 0").blur), (100.0, None));
+        assert_eq!(pane("[pane]\nblur = 100").opacity, 22.0);
+        assert_eq!(pane("[pane]\nblur = 40\nopacity = 90").opacity, 90.0);
+    }
 
     #[test]
     fn the_chosen_opacity_goes_for_every_theme_and_keeps_its_colours() {
