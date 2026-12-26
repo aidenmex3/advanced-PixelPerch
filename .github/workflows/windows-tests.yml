@@ -38,6 +38,8 @@ jobs:
             if grep -q "0xc0000005" test.log; then
               cargo test -- --test-threads=1 > one.log 2>&1
               tail -n 12 one.log | report error "Crashed at"
+              cargo test the_compositor_takes_the_blur -- --nocapture > blur.log 2>&1
+              tail -n 40 blur.log | report error "Blur trace"
             fi
           fi
           exit $code
