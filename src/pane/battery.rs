@@ -76,6 +76,11 @@ pub fn draw(p: &mut Painter, area: RectF, tick: u32) {
     let phase = tick as f32 * 0.18;
     let swell = if level >= 1.0 { 0.0 } else if st.charging { 6.0 } else { 3.0 };
     p.push_clip(inner);
+    // The body of it in one smooth shape, and only the waves in columns.
+    let low = surface + swell;
+    p.push_clip(RectF { y: low, h: (inner.y + inner.h - low).max(0.0), ..inner });
+    p.round_rect(inner, INNER_RADIUS, colour);
+    p.pop_clip();
     let n = 64;
     let w = inner.w / n as f32;
     for i in 0..n {
@@ -83,7 +88,7 @@ pub fn draw(p: &mut Painter, area: RectF, tick: u32) {
         // Each column ends where the body's round corners do.
         let (roof, floor) = column(inner, INNER_RADIUS, x + w / 2.0);
         let top = (surface + (i as f32 * 0.22 + phase).sin() * swell).max(roof);
-        p.round_rect(RectF { x, y: top, w: w + 0.6, h: (floor - top).max(0.0) }, 0.0, colour);
+        p.round_rect(RectF { x, y: top, w: w + 0.6, h: (floor.min(low + 0.5) - top).max(0.0) }, 0.0, colour);
     }
     if st.charging {
         // Bubbles rising.
@@ -102,6 +107,8 @@ pub fn draw(p: &mut Painter, area: RectF, tick: u32) {
     let w = area.x + area.w - x - 10.0;
     let big = TextStyle { size: 56.0, weight: 700, color: theme.text, ..TextStyle::default() };
     let percent = st.percent.map_or_else(|| tr("Plugged in").to_string(), |n| format!("{n}%"));
+    // Words instead of a number are set smaller, to fit.
+    let big = if st.percent.is_some() { big } else { TextStyle { size: 30.0, ..big } };
     p.text(&percent, RectF { x, y: area.y + 30.0, w, h: 70.0 }, &big);
     let line = TextStyle { size: 14.0, color: theme.subtext, align: Align::Left, ..TextStyle::default() };
     let status = if st.charging {
