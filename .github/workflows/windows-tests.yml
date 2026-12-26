@@ -34,5 +34,10 @@ jobs:
           if [ $code != 0 ]; then
             awk '/^failures:/{p=1} p' test.log | head -c 40000 | report error "Failures"
             tail -n 60 test.log | report error "End of log"
+            # A crash names no test: run them one by one, and the last one does.
+            if grep -q "0xc0000005" test.log; then
+              cargo test -- --test-threads=1 > one.log 2>&1
+              tail -n 12 one.log | report error "Crashed at"
+            fi
           fi
           exit $code
