@@ -104,6 +104,7 @@ enum Hit {
     Slider(usize, RectF),
     Panel(&'static str, bool),
     Theme(String),
+    Colour(&'static str, String),
     Unmute(String),
     /// Keep the clipboard copies of this app again.
     Unskip(String),
@@ -624,6 +625,13 @@ impl Win {
                 self.write_all("", &[("panels", &toml_array(&list)), ("panels_version", &config::PANELS_VERSION.to_string())]);
             }
             Hit::Theme(name) => self.write("", "theme", &toml_string(&name)),
+            Hit::Colour(key, hex) => {
+                self.write("pane", key, &toml_string(&hex));
+                // A colour picked for the background is wanted on it.
+                if key != "accent" {
+                    self.write("pane", "gradient", &toml_string("custom"));
+                }
+            }
             Hit::Language(code) => self.write("general", "language", &toml_string(code)),
             Hit::Unmute(app) => {
                 let list: Vec<String> = self.view.cfg.notifications.muted_apps.iter().filter(|a| **a != app).cloned().collect();
@@ -947,6 +955,7 @@ impl View {
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
             Control::Themes => self.draw_themes(p, r, hits),
+            Control::Colour { key, get } => self.draw_swatches(p, r, key, get(&self.cfg), hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
                 self.draw_chips(p, r, &self.cfg.notifications.muted_apps, hint, Hit::Unmute, hits);
@@ -1032,6 +1041,24 @@ impl View {
                 p.round_rect(card, R_CARD - 1.0, Rgba(0, 0, 0, 0x30));
             }
             hits.push((card, Hit::Theme(name.to_string())));
+        }
+    }
+
+    /// Colours to pick from; the one in use is ringed.
+    fn draw_swatches(&self, p: &mut Painter, r: RectF, key: &'static str, now: &str, hits: &mut Vec<(RectF, Hit)>) {
+        let in_row = swatches_in_row(r.w);
+        for (i, hex) in swatches().into_iter().enumerate() {
+            let Some(c) = crate::config::hex_colour(&hex) else { continue };
+            let at = RectF { x: r.x + INSET + (i % in_row) as f32 * SWATCH_CELL, y: r.y + SWATCH_TOP + (i / in_row) as f32 * SWATCH_CELL, w: SWATCH_CELL - 6.0, h: SWATCH_CELL - 6.0 };
+            p.round_rect(at, at.w / 2.0, c);
+            p.round_rect_stroke(at, at.w / 2.0, 1.0, faint(0x30));
+            let look = self.ptr.look(at);
+            if hex.eq_ignore_ascii_case(now) {
+                p.round_rect_stroke(at.inset(-3.0), at.w / 2.0 + 3.0, 2.0, p.theme.accent);
+            } else if look != Look::Idle {
+                p.round_rect_stroke(at.inset(-3.0), at.w / 2.0 + 3.0, 1.5, lit(0x40, look));
+            }
+            hits.push((at, Hit::Colour(key, hex)));
         }
     }
 
@@ -1184,6 +1211,22 @@ fn language_height(w: f32) -> f32 {
     LANG_TOP + languages().len().div_ceil(languages_in_row(w)) as f32 * LANG_STEP - LANG_GAP + 20.0
 }
 
+const SWATCH_CELL: f32 = 32.0;
+const SWATCH_TOP: f32 = 56.0;
+const HUES: usize = 12;
+
+/// Deep, middle and bright of twelve hues, and greys.
+fn swatches() -> Vec<String> {
+    let tones = [(0.75, 0.30), (0.70, 0.60), (0.55, 0.95)];
+    let mut all: Vec<String> = tones.iter().flat_map(|&(s, v)| (0..HUES).map(move |h| crate::pane::personalize::hex_of(h as f32 / HUES as f32, s, v))).collect();
+    all.extend((0..HUES).map(|k| crate::pane::personalize::hex_of(0.0, 0.0, k as f32 / (HUES - 1) as f32)));
+    all
+}
+
+fn swatches_in_row(w: f32) -> usize {
+    (((w - 2.0 * INSET) / SWATCH_CELL) as usize).clamp(1, HUES)
+}
+
 /// How many fit side by side in a row this wide.
 fn themes_in_row(w: f32) -> usize {
     ((w - 2.0 * INSET + SWATCH_GAP) / (SWATCH_W + SWATCH_GAP)).max(1.0) as usize
@@ -1196,6 +1239,7 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::AiAdd => apps::add_height(cfg, w),
         Control::Player => apps::player_height(cfg, w),
         Control::Muted | Control::Skipped => 100.0,
+        Control::Colour { .. } => SWATCH_TOP + swatches().len().div_ceil(swatches_in_row(w)) as f32 * SWATCH_CELL + 6.0,
         Control::DataFolder => 150.0,
         Control::Backup => if backup_words(&backup::state()).is_some() { 134.0 } else { 108.0 },
         Control::Updates => {

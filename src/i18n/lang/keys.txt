@@ -7,6 +7,7 @@
 7 days
 A bell on the dock
 A click opens the hardware pane
+A finger pulls the island open and a tucked dock up
 A note before events
 A thin strip at the end of the dock
 AI
@@ -35,6 +36,7 @@ Animation speed
 Anime
 App
 App settings and uninstall
+App volume
 Appearance
 Apps listed in the Task Manager tab
 Apps not kept
@@ -42,6 +44,7 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
+As Windows lays them out, or as a phone does
 Assistants
 Auto
 Auto-hide
@@ -60,7 +63,7 @@ Bluetooth devices
 Bluetooth devices disconnecting
 Bluetooth is off
 Blur
-Blur {}%
+Both
 Bottom
 Bottom colour
 Brightness
@@ -91,7 +94,9 @@ Clear sky
 Clear unpinned?
 Clear?
 Click
+Click a tile to show or hide it; < > moves it.
 Click again to confirm
+Click elsewhere
 Click one to show or hide it in the AI tab
 Click to add
 Clicking an item also pastes it where you were typing
@@ -106,6 +111,8 @@ Clock while music plays
 Close
 Close after leaving
 Close all windows
+Close dock panes
+Close the open island
 Close window
 Closed corners
 Closed height
@@ -114,6 +121,7 @@ Closing…
 Cloudy
 Color filters
 Colors
+Colours behind the island, the dock and the panes
 Colours of the island
 Computer Management
 Connect
@@ -141,6 +149,7 @@ Ctrl+Space
 Custom
 DISK
 Daily
+Dark mode
 Data & about
 Data folder
 Data usage
@@ -157,6 +166,7 @@ Disconnected
 Disk Management
 Display
 Dock panes
+Done
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
@@ -167,6 +177,7 @@ Drop files here
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
+Edit
 Empty pill
 End
 End task
@@ -205,6 +216,7 @@ Frequent
 Frequently used
 From the section you switch "Daily" on for in the Wallpapers tab
 From the top
+Frosts what is behind the island, the dock and the panes
 Full over maximised windows
 Full width
 GPU
@@ -242,8 +254,8 @@ How fast the dock moves
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
-How much shows through; 0 is solid
 How quickly the island opens and closes
+How solid the dock's panes are
 How thick the dock is
 How thick the line is over maximised windows
 Hue
@@ -399,6 +411,7 @@ Not supported on this Windows build
 Not there now
 Notch
 Notes
+Nothing
 Nothing came out of that file
 Nothing copied yet
 Nothing counted here yet
@@ -415,6 +428,7 @@ Notifications need your permission
 Notifications: not set up yet: see the Notifications tab
 Notifications: set up
 Ocean
+Of the shortcuts in Start
 Of the words in the island, the dock and Settings
 Off
 Off: Windows' own Start
@@ -426,6 +440,7 @@ Office couldn't convert that file
 Office took too long
 On
 On GitHub, every hour; they are installed when you say so
+On a click elsewhere, or when the pointer leaves them
 On battery
 On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
@@ -436,6 +451,7 @@ Only open apps
 Only read: PixelPerch never changes your calendar.
 Only that screen's
 Opacity
+Opacity {}%
 Open
 Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
@@ -460,12 +476,14 @@ Other screen
 Over maximised windows
 PC screen only
 Paired
+Pane opacity
 Partly cloudy
 Paste link
 Paste on click
 Pause notch
 Paused
 Permission wasn't given
+Phone
 Photos
 Pick an area or a window, from any app
 Pin to Start
@@ -487,9 +505,11 @@ Player doesn't report progress
 Player to follow
 Plugged in
 Point at the closed island, or click it
+Pointer leaves
 Pop up when Windows' banners are off
 Popup time
 Popups
+Portrait
 Power and battery
 Power plans
 Press Enter to save
@@ -504,6 +524,7 @@ Quick
 Quick Controls
 Quick settings
 Quick settings button
+Quick settings style
 Quit
 RAM
 Rain
@@ -556,6 +577,8 @@ Settings and clipboard history live here
 Settings error
 Settings, notes, tasks and reminders in one file
 Shape
+Shortcut icon shape
+Shortcut icon size
 Show Windows taskbar
 Show Windows' taskbar
 Show desktop
@@ -579,13 +602,14 @@ Sleep
 Snow
 Solid when closed
 Some files are still in use: {}
-Song title on the closed island
+Song title
 Sound
 Sound devices
 Sound on the dock
 Sound output
 Space
 Space between an island dock and the screen edge
+Spatial sound
 Speakers
 Square
 Start
@@ -646,6 +670,7 @@ The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
 The picture service didn't answer
+The same as the top for one plain colour
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
@@ -676,6 +701,7 @@ This is no PixelPerch backup, or it is damaged.
 This is the newest
 This needs Microsoft Office or LibreOffice
 This replaces your settings, notes, tasks and reminders.
+This screen can't be turned
 Thunderstorm
 Tiles in a row
 Time's up
@@ -690,6 +716,7 @@ Tomorrow
 Tools
 Top
 Top colour
+Touch mode
 Touchpad
 Town or city
 Tray icons
@@ -736,12 +763,14 @@ Website
 Weekday
 What drops down from the island
 What the closed island shows
+What the closed island shows beside the cover
 What you copy, kept for later
 What you open often shows up here
 Whatever you start shows up here
 When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
+When the pointer leaves it, or only on a click elsewhere
 Where PixelPerch goes
 Where things are kept, and the version
 Whether a Chinese, Japanese or Korean keyboard types its own letters or English
@@ -749,11 +778,11 @@ Which assistants the AI tab shows
 Which monitor shows the island
 Which one?
 Which tabs the open island has, and their keys
+While music plays
 While something plays
 Wi-Fi
 Wi-Fi is off
 Wi-Fi or cable; a click shows how fast it is
-Wider while music plays, with the title and artist beside the cover
 Widgets
 Windows
 Windows Security
@@ -769,6 +798,7 @@ Windows couldn't list Wi-Fi networks
 Windows couldn't switch the display mode
 Windows didn't allow it just now
 Windows didn't change the mobile hotspot
+Windows didn't change the spatial sound
 Windows didn't take the certificate
 Windows didn't take the picture
 Windows didn't turn {} on
@@ -798,7 +828,6 @@ Yesterday
 You're all caught up
 Your calendars
 Your info
-Your own colours: the brush button in Start
 Your {} minute timer
 Yours
 admin

@@ -34,6 +34,8 @@ pub enum Control {
     Panel(&'static str),
     /// Theme cards with colour swatches (top-level `theme`).
     Themes,
+    /// Swatches for one of the panes' own colours (`[pane] key`).
+    Colour { key: &'static str, get: fn(&Config) -> &str },
     /// Apps whose copies the clipboard skips, as chips; × keeps them again.
     Skipped,
     /// Muted apps as chips; × unmutes.
@@ -82,6 +84,7 @@ impl Control {
         matches!(
             self,
             Control::Themes
+                | Control::Colour { .. }
                 | Control::Muted
                 | Control::Skipped
                 | Control::DataFolder
@@ -222,11 +225,6 @@ pub fn pages() -> Vec<Page> {
                     k!("The closed island stays a thin line; hover it to see the music"),
                     toggle("island", "music_line", |c| c.island.music_line),
                 ),
-                row(
-                    k!("Song title on the closed island"),
-                    k!("Wider while music plays, with the title and artist beside the cover"),
-                    toggle("island", "music_title", |c| c.island.music_title),
-                ),
                 row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
             ],
         },
@@ -247,6 +245,7 @@ pub fn pages() -> Vec<Page> {
                     k!("Lower shows more of what is behind the island and the dock"),
                     slider("island", "opacity", crate::config::OPACITY_MIN, 100.0, 5.0, "%", |c| c.active_theme().opacity()),
                 ),
+                row(k!("Blur"), k!("Frosts what is behind the island, the dock and the panes"), slider("general", "blur", 0.0, 100.0, 5.0, "%", |c| c.general.blur)),
                 row(k!("Solid when closed"), k!("Windows behind don't show through; music colours still do"), toggle("island", "solid", |c| c.island.solid)),
                 row(
                     k!("Shape"),
@@ -258,6 +257,13 @@ pub fn pages() -> Vec<Page> {
                         get: |c| if c.island.shape == Shape::Hanging { "hanging" } else { "floating" },
                     },
                 ),
+                row(k!("Background"), k!("Colours behind the island, the dock and the panes"), Control::Choice { table: "pane", key: "gradient", options: &[("theme", k!("Theme")), ("ocean", k!("Ocean")), ("sunset", k!("Sunset")), ("forest", k!("Forest")), ("violet", k!("Violet")), ("custom", k!("Custom"))], get: |c| c.pane.gradient.name() }).apart(),
+                row(k!("Top colour"), "", Control::Colour { key: "color", get: |c| &c.pane.color }),
+                row(k!("Bottom colour"), k!("The same as the top for one plain colour"), Control::Colour { key: "color2", get: |c| &c.pane.color2 }),
+                row(k!("Accent colour"), "", Control::Colour { key: "accent", get: |c| &c.pane.accent }),
+                row(k!("Pane opacity"), k!("How solid the dock's panes are"), slider("pane", "opacity", crate::config::OPACITY_MIN, 100.0, 5.0, "%", |c| c.pane.opacity)).apart(),
+                row(k!("Shortcut icon shape"), k!("Of the shortcuts in Start"), Control::Choice { table: "pane", key: "tile_shape", options: &[("windows", "Windows"), ("circle", k!("Circle")), ("square", k!("Square"))], get: |c| c.pane.tile_shape.name() }),
+                row(k!("Shortcut icon size"), "", slider("pane", "tile_size", 32.0, 56.0, 2.0, "", |c| c.pane.tile_size)),
                 row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
                 row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
                 row(k!("Clock size"), "", slider("island", "clock_size", crate::config::CLOCK_SIZE_MIN, crate::config::CLOCK_SIZE_MAX, 5.0, "%", |c| c.island.clock_size)),
@@ -287,6 +293,9 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
+                row(k!("Close the open island"), k!("When the pointer leaves it, or only on a click elsewhere"), Control::Choice { table: "island", key: "close", options: &[("leave", k!("Pointer leaves")), ("click", k!("Click elsewhere"))], get: |c| c.island.close.name() }),
+                row(k!("Close dock panes"), k!("On a click elsewhere, or when the pointer leaves them"), Control::Choice { table: "taskbar", key: "close", options: &[("click", k!("Click elsewhere")), ("leave", k!("Pointer leaves"))], get: |c| c.taskbar.close.name() }),
+                row(k!("Touch mode"), k!("A finger pulls the island open and a tucked dock up"), toggle("general", "touch", |c| c.general.touch)),
                 row(
                     k!("Open island key"),
                     k!("Opens or closes the island from any app"),
@@ -597,6 +606,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Island in the music's colour"), k!("While something plays"), toggle("music", "tint", |c| c.music.tint)),
                 row(k!("Clock while music plays"), k!("On the closed island, between the cover and the bars"), toggle("music", "clock", |c| c.music.clock)),
                 row(k!("Only icons on the buttons"), k!("Under the record: the apps' icons, without their names"), toggle("music", "icons_only", |c| c.music.icons_only)),
+                row(k!("While music plays"), k!("What the closed island shows beside the cover"), Control::Choice { table: "music", key: "closed", options: &[("hide", k!("Nothing")), ("clock", k!("Clock")), ("title", k!("Song title")), ("both", k!("Both"))], get: |c| c.music.closed.resolve(c.island.music_title, c.music.clock).name() }),
                 row(k!("Bluetooth battery"), k!("The connected device's battery, in the Music tab"), toggle("music", "bt_battery", |c| c.music.bt_battery)),
                 row(k!("Player to follow"), k!("When several apps have music, the island shows this one"), Control::Player),
             ],
@@ -646,9 +656,7 @@ pub fn pages() -> Vec<Page> {
             colour: Rgba(0xD1, 0x4A, 0x9B, 0xFF),
             rows: vec![
                 row(k!("Start layout"), "", Control::Choice { table: "pane", key: "start_style", options: &[("windows", "Windows"), ("grid", k!("Grid")), ("list", k!("List"))], get: |c| c.pane.start_style.name() }),
-                row(k!("Icon shape"), "", Control::Choice { table: "pane", key: "tile_shape", options: &[("windows", "Windows"), ("circle", k!("Circle")), ("square", k!("Square"))], get: |c| c.pane.tile_shape.name() }),
-                row(k!("Blur"), k!("How much shows through; 0 is solid"), slider("pane", "blur", 0.0, 100.0, 5.0, "%", |c| c.pane.blur)).apart(),
-                row(k!("Background"), k!("Your own colours: the brush button in Start"), Control::Choice { table: "pane", key: "gradient", options: &[("theme", k!("Theme")), ("ocean", k!("Ocean")), ("sunset", k!("Sunset")), ("forest", k!("Forest")), ("violet", k!("Violet")), ("custom", k!("Custom"))], get: |c| c.pane.gradient.name() }),
+                row(k!("Quick settings style"), k!("As Windows lays them out, or as a phone does"), Control::Choice { table: "pane", key: "quick_style", options: &[("windows", "Windows"), ("phone", k!("Phone"))], get: |c| c.pane.quick_style.name() }),
                 row(k!("Hardware pane height"), "", slider("pane", "hardware_height", 600.0, 1000.0, 10.0, "", |c| c.pane.hardware_height)).apart(),
                 row(k!("Tiles in a row"), "", Control::Choice { table: "pane", key: "columns", options: &[("3", "3"), ("4", "4")], get: |c| c.pane.columns.name() }),
                 row(k!("Notifications button"), k!("A bell on the dock"), toggle("taskbar", "bell", |c| c.taskbar.bell)).apart(),
@@ -711,6 +719,8 @@ mod tests {
             for r in page.rows {
                 let (table, key, value) = match r.control {
                     Control::Toggle { table, key, get } => (table, key, get(&c).to_string()),
+                    // Shows what `auto` comes to.
+                    Control::Choice { key: "closed", table: "music", .. } => continue,
                     Control::Choice { table, key, get, .. } => (table, key, toml_string(get(&c))),
                     Control::Slider { table, key, step, get, .. } => (table, key, slider_toml(get(&c), step)),
                     _ => continue,
@@ -793,11 +803,11 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..9, 9..13, 13..14]);
+        assert_eq!(cards_of("General"), [0..3, 3..9, 9..12, 12..13]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
+        assert_eq!(cards_of("Appearance"), [0..1, 1..6, 6..7, 7..8, 8..9, 9..10, 10..13, 13..18, 18..21]);
         let behaviour = cards_of("Behaviour");
-        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..5));
+        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..8));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2, 2..3]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs[0], 0..PANELS.len(), "tabs on and off share the first card");

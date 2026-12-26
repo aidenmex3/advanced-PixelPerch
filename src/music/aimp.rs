@@ -32,6 +32,8 @@ pub struct Track {
     pub album: String,
     pub position_ms: u64,
     pub duration_ms: u64,
+    /// The file being played, for its cover.
+    pub file: String,
 }
 
 fn send(window: HWND, msg: u32, wp: usize, lp: isize) -> Option<usize> {
@@ -94,6 +96,7 @@ pub fn read() -> Option<Track> {
         album,
         position_ms: get(POSITION).unwrap_or(0) as u64,
         duration_ms: get(DURATION).unwrap_or(0) as u64,
+        file,
     })
 }
 

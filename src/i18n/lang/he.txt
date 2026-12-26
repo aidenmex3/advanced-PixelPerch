@@ -510,7 +510,6 @@ Size	גודל
 Snow	שלג
 Solid when closed	אטום במצב סגור
 Some files are still in use: {}	חלק מהקבצים עדיין בשימוש: {}
-Song title on the closed island	שם השיר באי הסגור
 Sound	קול
 Sound devices	התקני שמע
 Sound on the dock	קול בתחנת העגינה
@@ -661,7 +660,6 @@ While something plays	בזמן שמשהו מתנגן
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi כבוי
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi או כבל; לחיצה מציגה את המהירות
-Wider while music plays, with the title and artist beside the cover	רחב יותר בזמן נגינת מוזיקה, עם שם השיר והאמן ליד העטיפה
 Widgets	ווידג'טים
 Windows	Windows
 Windows Security	אבטחת Windows
@@ -786,7 +784,6 @@ App settings and uninstall	הגדרות והסרה של האפליקציה
 Back	חזרה
 Best match	ההתאמה הטובה ביותר
 Blur	טשטוש
-Blur {}%	טשטוש {}%
 Bottom colour	צבע תחתון
 Charging	בטעינה
 Circle	עיגול
@@ -803,7 +800,6 @@ Grid	רשת
 Hardware pane	חלונית החומרה
 Hardware pane height	גובה חלונית החומרה
 Height	גובה
-How much shows through; 0 is solid	כמה רואים דרכה; 0 אטום
 Hue	גוון
 Icon shape	צורת הסמלים
 List	רשימה
@@ -842,5 +838,38 @@ Top colour	צבע עליון
 Unpin	בטל הצמדה
 Up time: {}	זמן פעולה: {}
 What you open often shows up here	מה שאתה פותח לעתים קרובות מופיע כאן
-Your own colours: the brush button in Start	צבעים משלך: לחצן המכחול בהתחל
 Mobility Center	מרכז הניידות
+A finger pulls the island open and a tucked dock up	אצבע פותחת את האי ומעלה דוק מוסתר
+App volume	עוצמה לפי יישום
+As Windows lays them out, or as a phone does	בסידור של Windows או של טלפון
+Both	שניהם
+Click a tile to show or hide it; < > moves it.	לחיצה על אריח מציגה או מסתירה אותו; < > מזיזים אותו.
+Click elsewhere	לחיצה במקום אחר
+Close dock panes	סגירת חלוניות הדוק
+Close the open island	סגירת האי הפתוח
+Colours behind the island, the dock and the panes	צבעי הרקע של האי, הדוק והחלוניות
+Dark mode	מצב כהה
+Done	סיום
+Edit	עריכה
+Frosts what is behind the island, the dock and the panes	מטשטש את מה שמאחורי האי, הדוק והחלוניות
+How solid the dock's panes are	כמה אטומות חלוניות הדוק
+Nothing	כלום
+Of the shortcuts in Start	של קיצורי הדרך בהתחל
+On a click elsewhere, or when the pointer leaves them	בלחיצה במקום אחר או כשהסמן יוצא
+Opacity {}%	אטימות {}%
+Pane opacity	אטימות החלוניות
+Phone	טלפון
+Pointer leaves	הסמן יוצא
+Portrait	לאורך
+Quick settings style	סגנון ההגדרות המהירות
+Shortcut icon shape	צורת סמלי קיצורי הדרך
+Shortcut icon size	גודל סמלי קיצורי הדרך
+Song title	שם השיר
+Spatial sound	צליל מרחבי
+The same as the top for one plain colour	כמו העליון, לצבע אחיד
+This screen can't be turned	לא ניתן לסובב את המסך הזה
+Touch mode	מצב מגע
+What the closed island shows beside the cover	מה שהאי הסגור מציג ליד העטיפה
+When the pointer leaves it, or only on a click elsewhere	כשהסמן יוצא, או רק בלחיצה במקום אחר
+While music plays	בזמן שמתנגנת מוזיקה
+Windows didn't change the spatial sound	Windows לא שינה את הצליל המרחבי

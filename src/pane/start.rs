@@ -142,6 +142,8 @@ pub struct StartPanel {
     pinned: Vec<String>,
     style: StartStyle,
     tiles: TileShape,
+    /// How large the shortcuts are, against their usual size.
+    tile_scale: f32,
     usage: Usage,
     /// Minutes in front this week, by app name in small letters.
     pub screen_time: HashMap<String, u32>,
@@ -339,6 +341,9 @@ impl StartPanel {
     /// A tile: the chosen shape behind the icon, the name under it.
     fn tile(&mut self, p: &mut Painter, cell: RectF, f: Found, side: f32, hits: &mut Vec<HitRegion>) {
         let c = p.theme.text;
+        // Never past its cell, nor over its own name.
+        let scale = if self.tile_scale > 0.0 { self.tile_scale } else { 1.0 };
+        let side = (side * scale).min(cell.h - 28.0).min(cell.w - 4.0);
         let back = RectF { x: cell.x + (cell.w - side) / 2.0, y: cell.y + 6.0, w: side, h: side };
         let radius = match self.tiles {
             TileShape::Windows => 12.0,
@@ -706,6 +711,7 @@ impl Panel for StartPanel {
         self.pinned = ctx.cfg.pane.pinned.clone();
         self.style = ctx.cfg.pane.start_style;
         self.tiles = ctx.cfg.pane.tile_shape;
+        self.tile_scale = ctx.cfg.pane.tile_size.clamp(32.0, 56.0) / 40.0;
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {

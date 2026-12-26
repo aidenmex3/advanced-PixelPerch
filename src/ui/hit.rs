@@ -76,6 +76,13 @@ pub fn drag_out(a: &Action) -> Option<Action> {
     }
 }
 
+/// How far along a slider's region the point is: across it, or up one that
+/// stands.
+pub fn drag_fraction(r: RectF, x: f32, y: f32) -> f32 {
+    let f = if r.h > r.w * 1.5 { 1.0 - (y - r.y) / r.h } else { (x - r.x) / r.w };
+    f.clamp(0.0, 1.0)
+}
+
 /// The region under a point; the last drawn (topmost) wins.
 pub fn hit_test(regions: &[HitRegion], x: f32, y: f32) -> Option<&HitRegion> {
     regions.iter().rev().find(|r| r.rect.contains(x, y))

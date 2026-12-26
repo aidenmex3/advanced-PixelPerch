@@ -292,26 +292,46 @@ impl IslandVisual {
             // No blur behind (transparency effects off, or Windows 10): show
             // the desktop through a denser tint instead.
             Backdrop::Glass if !super::blur_behind() => {
-                let tint: CompositionBrush = c.CreateColorBrushWithColor(color(super::glass_tint(t.tint, t.chosen)))?.cast()?;
+                let far = t.tint2.map(|c| super::glass_tint(c, t.chosen));
+                let tint = self.paint(super::glass_tint(t.tint, t.chosen), far)?;
                 self.backdrop.SetBrush(None::<&CompositionBrush>)?;
                 self.tint.SetBrush(&tint)?;
                 self.shoulders.set_brushes(&tint, None)?;
             }
             Backdrop::Glass => {
-                let back: CompositionBrush = c.CreateHostBackdropBrush()?.cast()?;
-                let tint: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;
+                let mut back: CompositionBrush = c.CreateHostBackdropBrush()?.cast()?;
+                if t.blur > 0.0 {
+                    match super::blur::blurred(c, &back, t.blur) {
+                        Ok(more) => back = more,
+                        Err(e) => crate::log::debug(&format!("blur failed: {e}")),
+                    }
+                }
+                let tint = self.paint(t.tint, t.tint2)?;
                 self.backdrop.SetBrush(&back)?;
                 self.tint.SetBrush(&tint)?;
                 self.shoulders.set_brushes(&back, Some(&tint))?;
             }
             Backdrop::Solid => {
-                let back: CompositionBrush = c.CreateColorBrushWithColor(color(t.tint))?.cast()?;
+                let back = self.paint(t.tint, t.tint2)?;
                 self.backdrop.SetBrush(&back)?;
                 self.tint.SetBrush(None::<&CompositionBrush>)?;
                 self.shoulders.set_brushes(&back, None)?;
             }
         }
         Ok(())
+    }
+
+    /// One colour, or a gradient from the top down to `far`.
+    fn paint(&self, near: Rgba, far: Option<Rgba>) -> Result<CompositionBrush> {
+        let c = &self.dev_compositor;
+        let Some(far) = far else { return c.CreateColorBrushWithColor(color(near))?.cast() };
+        let brush = c.CreateLinearGradientBrush()?;
+        brush.SetStartPoint(Vector2 { x: 0.0, y: 0.0 })?;
+        brush.SetEndPoint(Vector2 { x: 0.0, y: 1.0 })?;
+        let stops = brush.ColorStops()?;
+        stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(0.0, color(near))?)?;
+        stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(1.0, color(far))?)?;
+        brush.cast()
     }
 
     /// Shows or hides the whole island (fullscreen apps, tray "Pause").

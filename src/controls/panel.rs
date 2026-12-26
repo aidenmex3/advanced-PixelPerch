@@ -18,6 +18,7 @@ use crate::panels::{Ctx, Panel, PanelId};
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
+mod phone;
 mod tall;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,6 +46,10 @@ pub enum TileId {
     Mic,
     Camera,
     Spatial,
+    DarkMode,
+    Orientation,
+    TabletMode,
+    AppVolume,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -409,8 +414,12 @@ pub fn tiles(st: &ControlsState) -> Vec<TileSpec> {
         t(TileId::Cast, '\u{EC15}', tr("Cast"), TileState::Off, TileKind::Open(true)),
         t(TileId::Project, '\u{EBC6}', tr("Project"), TileState::Off, TileKind::Open(true)),
         t(TileId::Mic, if st.mic_muted == Some(true) { '\u{EC54}' } else { '\u{E720}' }, tr("Microphone"), mic, TileKind::Switch),
-        t(TileId::Camera, '\u{E722}', "Camera", switch(st.camera), TileKind::Switch),
-        t(TileId::Spatial, '\u{E7F6}', if st.spatial == Some(true) { "Spatial: on" } else { "Spatial: off" }, st.spatial.map_or(TileState::Missing, |on| if on { TileState::On } else { TileState::Off }), TileKind::Open(false)),
+        t(TileId::Camera, '\u{E722}', tr("Camera"), switch(st.camera), TileKind::Switch),
+        t(TileId::Spatial, '\u{E7F6}', if st.atmos { "Dolby Atmos" } else { tr("Spatial sound") }, switch(Some(st.spatial == Some(true))), TileKind::Switch),
+        t(TileId::DarkMode, '\u{E706}', tr("Dark mode"), switch(st.dark), TileKind::Switch),
+        t(TileId::Orientation, '\u{E7AD}', tr("Portrait"), switch(st.portrait), TileKind::Switch),
+        t(TileId::TabletMode, '\u{E70A}', tr("Touch mode"), switch(Some(st.touch)), TileKind::Switch),
+        t(TileId::AppVolume, '\u{E9E9}', tr("App volume"), TileState::Off, TileKind::Open(true)),
     ]
 }
 
@@ -437,11 +446,23 @@ fn flip(st: &mut ControlsState, id: TileId) -> Option<ControlAction> {
         TileId::EnergySaver => ControlAction::EnergySaver(toggle(&mut st.energy_saver)?),
         TileId::Mic => ControlAction::MicMute(toggle(&mut st.mic_muted)?),
         TileId::Camera => ControlAction::Camera(toggle(&mut st.camera)?),
+        // Speakers without it have nothing to switch: Windows' page opens.
+        TileId::Spatial => {
+            let on = st.spatial.map(|on| !on)?;
+            st.spatial = Some(on);
+            ControlAction::Spatial(on)
+        }
+        TileId::DarkMode => ControlAction::DarkMode(toggle(&mut st.dark)?),
+        TileId::Orientation => ControlAction::Portrait(toggle(&mut st.portrait)?),
+        TileId::TabletMode => {
+            st.touch = !st.touch;
+            ControlAction::Touch(st.touch)
+        }
         TileId::LiveCaptions => {
             st.live_captions = !st.live_captions;
             ControlAction::LiveCaptions(st.live_captions)
         }
-        TileId::Accessibility | TileId::Cast | TileId::Project | TileId::Location | TileId::Spatial => return None,
+        TileId::Accessibility | TileId::Cast | TileId::Project | TileId::Location | TileId::AppVolume => return None,
     })
 }
 
@@ -499,6 +520,8 @@ pub struct ControlsPanel {
     order: Vec<String>,
     /// Tiles a row in the pane.
     columns: usize,
+    /// The pane laid out as a phone's quick settings.
+    phone: bool,
     service: Option<Service>,
     state: Option<ControlsState>,
     dragging: Option<(Slider, f32)>,
@@ -526,6 +549,7 @@ impl ControlsPanel {
             editing: false,
             order: Vec::new(),
             columns: 3,
+            phone: false,
             service: None,
             state: None,
             dragging: None,
@@ -893,7 +917,7 @@ impl ControlsPanel {
     }
 
     fn draw_tiles(&mut self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
-        let all = present_first(tiles(st));
+        let all = self.arranged(st).0;
         let n_pages = pages(all.len());
         // The pages lie one under the other. The wheel glides between them;
         // the page lit in the dots is the one that is nearest.
@@ -919,9 +943,13 @@ impl ControlsPanel {
             }
         }
         p.pop_clip();
+        // Under the dots: which tiles are shown, and in what order.
+        let pencil = RectF { x: r.x + r.w - DOTS_W, y: r.y + r.h - 18.0, w: DOTS_W + 2.0, h: 18.0 };
+        p.icon('\u{E70F}', pencil, 11.0, p.theme.subtext);
+        hits.push(HitRegion { rect: pencil, action: Action::Ctl(CtlAction::Edit), drag: false });
         // Tiles scrolled out of view must not take clicks.
         let tail: Vec<HitRegion> = hits.split_off(first_hit);
-        hits.extend(tail.into_iter().filter(|h| h.rect.y + h.rect.h > grid.y && h.rect.y < grid.y + grid.h));
+        hits.extend(tail.into_iter().filter(|h| h.action == Action::Ctl(CtlAction::Edit) || (h.rect.y + h.rect.h > grid.y && h.rect.y < grid.y + grid.h)));
         if n_pages > 1 {
             let theme = p.theme.clone();
             let cx = r.x + r.w - DOTS_W / 2.0 + 2.0;
@@ -1149,6 +1177,7 @@ impl Panel for ControlsPanel {
         self.tall = ctx.hwnd != ctx.tx.hwnd();
         self.order = ctx.cfg.pane.tiles.clone();
         self.columns = ctx.cfg.pane.columns.count();
+        self.phone = ctx.cfg.pane.quick_style == crate::config::QuickStyle::Phone;
         if self.service.is_none() {
             self.service = Some(Service::start(ctx.tx.clone()));
         }
@@ -1179,7 +1208,10 @@ impl Panel for ControlsPanel {
             return self.draw_detail(p, area, kind, &st, hits);
         }
         if self.tall {
-            return self.draw_tall(p, area, &st, hits);
+            return if self.phone { self.draw_phone(p, area, &st, hits) } else { self.draw_tall(p, area, &st, hits) };
+        }
+        if self.editing {
+            return self.draw_island_edit(p, area, &st, hits);
         }
         let left_w = (area.w * 0.42).floor();
         self.left_end_x = area.x + left_w + GAP / 2.0;
@@ -1235,14 +1267,18 @@ impl Panel for ControlsPanel {
             }
             CtlAction::Toggle(id) => {
                 let Some(st) = &mut self.state else { return false };
-                let Some(a) = flip(st, *id) else { return false };
+                let Some(a) = flip(st, *id) else {
+                    if *id == TileId::Spatial {
+                        self.act(ControlAction::Open("ms-settings:sound"));
+                    }
+                    return false;
+                };
                 self.act(a);
                 true
             }
-            CtlAction::More(id @ (TileId::Location | TileId::Spatial)) => {
-                // Windows offers no switch for these; its own pages do.
-                let page = if *id == TileId::Location { "ms-settings:privacy-location" } else { "ms-settings:sound" };
-                self.act(ControlAction::Open(page));
+            CtlAction::More(TileId::Location) => {
+                // Windows offers no switch for it; its own page does.
+                self.act(ControlAction::Open("ms-settings:privacy-location"));
                 false
             }
             CtlAction::Edit => {
@@ -1251,6 +1287,12 @@ impl Panel for ControlsPanel {
             }
             CtlAction::Arrange(id, by) => {
                 self.arrange(*id, *by);
+                true
+            }
+            CtlAction::More(TileId::AppVolume) => {
+                self.apps_open = !self.apps_open;
+                self.apps_scroll = 0.0;
+                self.outputs_open = false;
                 true
             }
             CtlAction::More(id) => {
@@ -1336,7 +1378,7 @@ impl Panel for ControlsPanel {
             self.apps_scroll = (self.apps_scroll - step).max(0.0);
             return true;
         }
-        let n = self.state.as_ref().map_or(1, |st| pages(tiles(st).len()));
+        let n = self.state.as_ref().map_or(1, |st| pages(self.arranged(st).0.len()));
         let page = if delta < 0 { (self.page + 1).min(n - 1) } else { self.page.saturating_sub(1) };
         let changed = page != self.page;
         self.page = page;
@@ -1347,6 +1389,7 @@ impl Panel for ControlsPanel {
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         if matches!(e, AppEvent::ConfigChanged) {
             self.columns = ctx.cfg.pane.columns.count();
+            self.phone = ctx.cfg.pane.quick_style == crate::config::QuickStyle::Phone;
         }
         match e {
             AppEvent::Controls(s) => {
@@ -1490,9 +1533,13 @@ mod tests {
                 TileId::Mic,
                 TileId::Camera,
                 TileId::Spatial,
+                TileId::DarkMode,
+                TileId::Orientation,
+                TileId::TabletMode,
+                TileId::AppVolume,
             ]
         );
-        assert_eq!(pages(t.len()), 3);
+        assert_eq!(pages(t.len()), 4);
     }
 
     #[test]

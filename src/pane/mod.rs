@@ -28,6 +28,7 @@ use crate::render::device::RenderDevice;
 use crate::render::island::IslandVisual;
 use crate::taskbar::geometry::{self, Side};
 use crate::ui::hit::{Action, HitRegion};
+use crate::ui::hover::Hover;
 
 const CLASS: PCWSTR = w!("PixelPerchPane");
 /// The pane lost the focus, or was asked to close.
@@ -57,8 +58,7 @@ impl PaneKind {
             PaneKind::Menu => (260.0, 600.0),
             PaneKind::Hardware => (460.0, cfg.hardware_height.clamp(600.0, 1000.0)),
             PaneKind::Calendar => (600.0, 420.0),
-            // The screen's whole height, as Windows' old action centre.
-            PaneKind::Notifications => (400.0, 4000.0),
+            PaneKind::Notifications => (400.0, 640.0),
             PaneKind::Battery => (660.0, 700.0),
             PaneKind::Personalize => (460.0, 700.0),
         }
@@ -102,9 +102,11 @@ pub struct Pane {
     pub size: (f32, f32),
     pub hits: Vec<HitRegion>,
     pub dragging: Option<(crate::layout::RectF, Action)>,
-    /// What the pointer is over, and how far its highlight has faded in.
-    pub hover: Option<crate::layout::RectF>,
-    pub glow: f32,
+    /// The light under the pointer, the island's own.
+    pub hover: Hover,
+    /// The pointer has been on it, and for how many looks since it left.
+    pub seen: bool,
+    pub away: u8,
     /// Where the pointer was last (DIP).
     pub pointer: (f32, f32),
     /// Counts the animation's frames.
@@ -117,9 +119,6 @@ impl Pane {
     pub fn open(dev: &RenderDevice, theme: &Theme, kind: PaneKind, size: (f32, f32), mon: &MonitorInfo, at: (i32, i32), dock: (Side, f32), app: HWND) -> Result<Pane> {
         register_class();
         let s = mon.scale;
-        // Notifications stand at the screen's far side; the rest over what
-        // was clicked.
-        let at = if kind == PaneKind::Notifications { (if crate::i18n::rtl() { mon.rect.left } else { mon.rect.right }, at.1) } else { at };
         let r = place(mon.rect, s, at, dock, size, true);
         let (w, h) = (r.width(), r.height());
         let hwnd = unsafe {
@@ -160,8 +159,9 @@ impl Pane {
                 size: (w as f32 / s, h as f32 / s),
                 hits: Vec::new(),
                 dragging: None,
-                hover: None,
-                glow: 0.0,
+                hover: Hover::default(),
+                seen: false,
+                away: 0,
                 pointer: (-1.0, -1.0),
                 tick: 0,
             }),

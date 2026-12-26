@@ -19,6 +19,14 @@ by name and use (`pane/smart.rs`, `data\usage.json`). Screen time is in the
 battery pane and off the island unless `activity_on_island`. AIMP is asked
 directly (`music/aimp.rs`), as it need not show in Windows' media controls.
 
+Quick settings are tiles (`controls/panel.rs`), arranged by `[pane] tiles`
+("-name" hides one), on the island and the pane; `quick_style = "phone"` lays
+the pane out as a phone does (`panel/phone.rs`). `[general] blur` is a Gaussian
+blur of our own over Windows' (`render/blur.rs`); `[pane] opacity` is how solid
+the panes are. `[general] touch`, `[island] close`, `[taskbar] close` and
+`[music] closed` say how touch, auto-hide and the island during music behave.
+AIMP's cover is read from its file (`music/cover.rs`).
+
 Type-checked for Windows, and the language tests pass; it has not been run on
 Windows from here, and most new tests have only been compiled.
 

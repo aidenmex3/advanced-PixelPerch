@@ -524,9 +524,7 @@ That picture couldn't be written	Bu resim yazılamadı
 That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
-Song title on the closed island	Kapalı adada şarkı adı
 Themes without an accent of their own use it, and follow when it changes	Kendi vurgusu olmayan temalar bunu kullanır ve değişince onu izler
-Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The last ones show here	Son ekran görüntüleri burada görünür
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
@@ -785,7 +783,6 @@ App settings and uninstall	Uygulama ayarları ve kaldırma
 Back	Geri
 Best match	En iyi eşleşme
 Blur	Bulanıklık
-Blur {}%	Bulanıklık %{}
 Bottom colour	Alt renk
 Charging	Şarj oluyor
 Circle	Daire
@@ -802,7 +799,6 @@ Grid	Izgara
 Hardware pane	Donanım bölmesi
 Hardware pane height	Donanım bölmesi yüksekliği
 Height	Yükseklik
-How much shows through; 0 is solid	Arkasının ne kadar göründüğü; 0 opaktır
 Hue	Ton
 Icon shape	Simge şekli
 List	Liste
@@ -841,5 +837,38 @@ Top colour	Üst renk
 Unpin	Sabitlemeyi kaldır
 Up time: {}	Açık kalma süresi: {}
 What you open often shows up here	Sık açtıklarınız burada görünür
-Your own colours: the brush button in Start	Kendi renkleriniz: Başlat'taki fırça düğmesi
 Mobility Center	Mobility Center
+A finger pulls the island open and a tucked dock up	Parmak adayı açar, gizli yuvayı yukarı çeker
+App volume	Uygulama sesi
+As Windows lays them out, or as a phone does	Windows düzeni veya telefon düzeni
+Both	İkisi de
+Click a tile to show or hide it; < > moves it.	Göstermek veya gizlemek için karoya tıklayın; < > taşır.
+Click elsewhere	Başka yere tıklama
+Close dock panes	Yuva panellerini kapat
+Close the open island	Açık adayı kapat
+Colours behind the island, the dock and the panes	Ada, yuva ve panellerin arka plan renkleri
+Dark mode	Karanlık mod
+Done	Bitti
+Edit	Düzenle
+Frosts what is behind the island, the dock and the panes	Ada, yuva ve panellerin arkasını buğulandırır
+How solid the dock's panes are	Yuva panellerinin ne kadar mat olduğu
+Nothing	Hiçbir şey
+Of the shortcuts in Start	Başlat'taki kısayolların
+On a click elsewhere, or when the pointer leaves them	Başka yere tıklayınca ya da imleç ayrılınca
+Opacity {}%	Matlık %{}
+Pane opacity	Panel matlığı
+Phone	Telefon
+Pointer leaves	İmleç ayrılır
+Portrait	Dikey
+Quick settings style	Hızlı ayar biçimi
+Shortcut icon shape	Kısayol simgesi biçimi
+Shortcut icon size	Kısayol simgesi boyutu
+Song title	Şarkı adı
+Spatial sound	Uzamsal ses
+The same as the top for one plain colour	Tek renk için üsttekiyle aynı
+This screen can't be turned	Bu ekran döndürülemiyor
+Touch mode	Dokunma modu
+What the closed island shows beside the cover	Kapalı adanın kapağın yanında gösterdiği
+When the pointer leaves it, or only on a click elsewhere	İmleç ayrılınca ya da yalnızca başka yere tıklayınca
+While music plays	Müzik çalarken
+Windows didn't change the spatial sound	Windows uzamsal sesi değiştirmedi

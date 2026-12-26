@@ -1,23 +1,23 @@
 //! The app's side of the dock's panes: opening, drawing and input.
 
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_ESCAPE, VK_LWIN,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetCursorPos, KillTimer, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow, SetTimer, SetWindowPos, HWND_TOPMOST,
+    GetCursorPos, GetWindowRect, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetForegroundWindow, SetTimer, SetWindowPos, HWND_TOPMOST,
     WM_CHAR, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_RBUTTONUP, WM_TIMER,
 };
 
 use super::{App, allows_island_action};
-use crate::config::Rgba;
+use crate::config::{DockClose, Rgba};
 use crate::events::{AppEvent, DockOpen};
 use crate::layout::{RectF, SizeClass};
 use crate::pane::start::{Mode, StartAction};
 use crate::pane::{Pane, PaneKind, WM_PANE_CLOSE, battery, look};
 use crate::panels::{Ctx, Panel, PanelId};
-use crate::ui::hit::{Action, drag_action, hit_test};
-use crate::ui::painter::draw_on;
+use crate::ui::hit::{Action, HitRegion, drag_action, drag_fraction, hit_test};
+use crate::ui::painter::{draw_on, mirror_x};
 use crate::taskbar::geometry;
 
 /// A click on the dock first takes the focus from the pane (closing it); this
@@ -25,9 +25,15 @@ use crate::taskbar::geometry;
 const REOPEN_AFTER_MS: u64 = 300;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const TIMER_ANIM: usize = 1;
-/// How often the battery moves, and a highlight fades in.
+/// How often the battery moves.
 const BATTERY_FRAME_MS: u32 = 60;
-const GLOW_FRAME_MS: u32 = 16;
+/// Looks whether the pointer has left a pane that closes by itself.
+const TIMER_LEFT: usize = 2;
+const LEFT_EVERY_MS: u32 = 200;
+/// This many looks away, and it closes.
+const LEFT_LOOKS: u8 = 4;
+/// The light under the pointer, as the island's.
+const HOVER_ALPHA: u8 = 0x1C;
 /// How far the wheel turns a slider in one notch.
 const WHEEL_SLIDE: f32 = 0.04;
 /// How far above and below a slider the wheel still turns it (DIP).
@@ -138,7 +144,11 @@ impl App {
         let dock = (side, self.cfg.current.taskbar.height + self.cfg.current.taskbar.gap);
         let size = kind.size(&self.cfg.current.pane);
         match Pane::open(&self.dev, &theme, kind, size, &mon, at, dock, self.hwnd()) {
-            Ok(p) => self.pane = Some(p),
+            Ok(p) => {
+                self.pane = Some(p);
+                // The dock it came from stays out with it.
+                crate::taskbar::set_pane(Some(mon.id.clone()));
+            }
             Err(e) => {
                 crate::log::debug(&format!("pane failed: {e}"));
                 return false;
@@ -167,6 +177,9 @@ impl App {
                 if kind == PaneKind::Battery {
                     SetTimer(Some(p.hwnd), TIMER_ANIM, BATTERY_FRAME_MS, None);
                 }
+                if self.cfg.current.taskbar.close == DockClose::Leave {
+                    SetTimer(Some(p.hwnd), TIMER_LEFT, LEFT_EVERY_MS, None);
+                }
             }
             // Grows out of the dock's side.
             let s = p.scale;
@@ -188,6 +201,7 @@ impl App {
         self.with_pane_panel(|p, ctx| p.on_close(ctx));
         if let Some(p) = self.pane.take() {
             self.pane_closed = Some((p.kind, Self::now_ms()));
+            crate::taskbar::set_pane(None);
         }
     }
 
@@ -196,8 +210,8 @@ impl App {
         let kind = pane.kind;
         // While the look is being changed, it shows as it will be.
         let cfg = if kind == PaneKind::Personalize { self.personalize.now() } else { &self.cfg.current.pane };
-        let theme = look::theme(self.cfg.current.active_theme(), cfg);
-        let gradient = look::gradient(cfg);
+        let base = self.cfg.current.active_theme();
+        let theme = look::theme(&base.coloured(cfg, base.blur), cfg);
         if let Err(e) = pane.visual.set_theme(&theme) {
             crate::log::debug(&format!("pane theme failed: {e}"));
         }
@@ -205,15 +219,13 @@ impl App {
         let area = RectF { x: 0.0, y: 0.0, w: pane.size.0, h: pane.size.1 };
         let mut hits = Vec::new();
         let (panels, start, person, activity) = (&mut self.panels, &mut self.start_panel, &mut self.personalize, &mut self.activity);
-        let (hover, glow, tick) = (pane.hover, pane.glow, pane.tick);
+        let tick = pane.tick;
+        let mut shapes = Vec::new();
         let res = draw_on(pane.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, pane.scale, |p| {
             if crate::i18n::rtl() {
                 p.mirror(area.w);
             }
-            if let Some((a, b)) = gradient {
-                let alpha = theme.tint.3;
-                p.fill_vertical(area, Rgba(a.0, a.1, a.2, alpha), Rgba(b.0, b.1, b.2, alpha));
-            }
+            p.keep_shapes();
             match kind {
                 PaneKind::Start | PaneKind::Search | PaneKind::Menu => start.draw(p, area, &mut hits),
                 PaneKind::Personalize => person.draw(p, area, &mut hits),
@@ -233,13 +245,7 @@ impl App {
                     }
                 }
             }
-            // What the pointer is over lights up.
-            if let Some(r) = hover {
-                let a = p.theme.accent;
-                let fade = |max: f32| (max * glow) as u8;
-                p.round_rect(r, 9.0, Rgba(a.0, a.1, a.2, fade(36.0)));
-                p.round_rect_stroke(r, 9.0, 1.5, Rgba(a.0, a.1, a.2, fade(170.0)));
-            }
+            shapes = p.take_shapes();
         });
         if let Err(e) = res {
             crate::log::debug(&format!("pane drawing failed: {e}"));
@@ -247,7 +253,34 @@ impl App {
         // Kept for the wheel.
         self.pane_scroll = crate::ui::scroll::take();
         pane.hits = hits;
+        pane.hover.set_area(area);
+        pane.hover.set_shapes(shapes);
         self.pane = Some(pane);
+        // What is under a pointer that stands still may have changed.
+        self.light_pane(true);
+    }
+
+    /// Puts the light under what the pointer is on; `again` also when the
+    /// place hasn't changed.
+    fn light_pane(&mut self, again: bool) {
+        let text = self.cfg.current.active_theme().text;
+        let Some(pane) = &mut self.pane else { return };
+        // A field being typed in takes no light over its words.
+        let hits: Vec<HitRegion> = pane.hits.iter().filter(|h| h.action != Action::Start(StartAction::Focus)).cloned().collect();
+        let changed = pane.hover.sync(&hits);
+        if !changed && !again {
+            return;
+        }
+        let (s, w) = (pane.scale, pane.size.0);
+        let lit = pane.hover.lit().map(|(r, radius)| {
+            let r = if crate::i18n::rtl() { mirror_x(r, w) } else { r };
+            (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, radius * s)
+        });
+        let (r, radius) = lit.unzip();
+        let c = Rgba(text.0, text.1, text.2, HOVER_ALPHA);
+        if let Err(e) = pane.visual.set_hover(r, radius.unwrap_or(0.0), c, crate::ui::hover::animations_on()) {
+            crate::log::debug(&format!("pane hover failed: {e}"));
+        }
     }
 
     fn pane_action(&mut self, a: &Action) {
@@ -274,40 +307,41 @@ impl App {
         true
     }
 
-    /// Lights what is under the pointer, fading in.
+    /// The pointer moved over the pane.
     fn hover_at(&mut self, hwnd: HWND, x: f32, y: f32) {
         let Some(pane) = &mut self.pane else { return };
         pane.pointer = (x, y);
-        let (w, h) = pane.size;
-        // Not what only catches clicks around a menu.
-        let over = hit_test(&pane.hits, x, y).filter(|r| !r.drag && r.rect.w * r.rect.h < w * h * 0.4).map(|r| r.rect);
+        pane.hover.set_pointer(Some((x, y)));
         let mut track = TRACKMOUSEEVENT { cbSize: size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: hwnd, dwHoverTime: 0 };
         unsafe {
             let _ = TrackMouseEvent(&mut track);
         }
-        if over == pane.hover {
-            return;
-        }
-        pane.hover = over;
-        pane.glow = 0.0;
-        if pane.kind != PaneKind::Battery {
-            unsafe {
-                SetTimer(Some(hwnd), TIMER_ANIM, GLOW_FRAME_MS, None);
-            }
-        }
+        self.light_pane(false);
+    }
+
+    fn animate(&mut self) {
+        let Some(pane) = &mut self.pane else { return };
+        pane.tick = pane.tick.wrapping_add(1);
         self.draw_pane();
     }
 
-    fn animate(&mut self, hwnd: HWND) {
+    /// Closes a pane the pointer has been on and left, with its dock.
+    fn look_left(&mut self) {
         let Some(pane) = &mut self.pane else { return };
-        pane.tick = pane.tick.wrapping_add(1);
-        pane.glow = (pane.glow + 0.2).min(1.0);
-        if pane.kind != PaneKind::Battery && pane.glow >= 1.0 {
-            unsafe {
-                let _ = KillTimer(Some(hwnd), TIMER_ANIM);
+        let mut pt = POINT::default();
+        if unsafe { GetCursorPos(&mut pt) }.is_err() || pane.dragging.is_some() {
+            return;
+        }
+        let mut r = RECT::default();
+        let on_pane = unsafe { GetWindowRect(pane.hwnd, &mut r) }.is_ok() && pt.x >= r.left && pt.x < r.right && pt.y >= r.top && pt.y < r.bottom;
+        if on_pane || crate::taskbar::over_dock(pt.x, pt.y) {
+            (pane.seen, pane.away) = (true, 0);
+        } else if pane.seen {
+            pane.away += 1;
+            if pane.away >= LEFT_LOOKS {
+                self.close_pane();
             }
         }
-        self.draw_pane();
     }
 
     pub fn pane_message(&mut self, hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
@@ -317,17 +351,18 @@ impl App {
         let pane = self.pane.as_mut()?;
         match msg {
             WM_PANE_CLOSE => self.close_pane(),
-            WM_TIMER if wp.0 == TIMER_ANIM => self.animate(hwnd),
+            WM_TIMER if wp.0 == TIMER_ANIM => self.animate(),
+            WM_TIMER if wp.0 == TIMER_LEFT => self.look_left(),
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
                 let (x, y) = pane.to_dip(x, y);
                 if let Some(h) = hit_test(&pane.hits, x, y).filter(|h| h.drag).cloned() {
                     pane.dragging = Some((h.rect, h.action.clone()));
-                    pane.hover = None;
+                    pane.hover.set_pointer(None);
                     unsafe {
                         SetCapture(hwnd);
                     }
-                    let f = ((x - h.rect.x) / h.rect.w).clamp(0.0, 1.0);
+                    let f = drag_fraction(h.rect, x, y);
                     self.pane_action(&drag_action(&h.action, f, false));
                 }
             }
@@ -336,15 +371,15 @@ impl App {
                 let (x, y) = pane.to_dip(x, y);
                 let drag = pane.dragging.clone();
                 if let Some((r, a)) = drag {
-                    self.pane_action(&drag_action(&a, ((x - r.x) / r.w).clamp(0.0, 1.0), false));
+                    self.pane_action(&drag_action(&a, drag_fraction(r, x, y), false));
                 } else {
                     self.with_pane_panel(|p, _| p.on_hover(x, y));
                     self.hover_at(hwnd, x, y);
                 }
             }
             WM_MOUSELEAVE => {
-                pane.hover = None;
-                self.draw_pane();
+                pane.hover.set_pointer(None);
+                self.light_pane(false);
             }
             WM_LBUTTONUP => {
                 let (x, y) = point(lp);
@@ -353,9 +388,8 @@ impl App {
                     unsafe {
                         let _ = ReleaseCapture();
                     }
-                    self.pane_action(&drag_action(&a, ((x - r.x) / r.w).clamp(0.0, 1.0), true));
+                    self.pane_action(&drag_action(&a, drag_fraction(r, x, y), true));
                 } else if let Some(h) = hit_test(&pane.hits, x, y).cloned() {
-                    pane.hover = None;
                     self.pane_action(&h.action);
                 }
             }
@@ -363,14 +397,12 @@ impl App {
                 let (x, y) = point(lp);
                 let (x, y) = pane.to_dip(x, y);
                 if let Some(Action::Start(StartAction::Open(i))) = hit_test(&pane.hits, x, y).map(|h| h.action.clone()) {
-                    pane.hover = None;
                     self.with_pane_panel(|p, _| p.on_hover(x, y));
                     self.pane_action(&Action::Start(StartAction::Menu(i)));
                 }
             }
             WM_MOUSEWHEEL => {
                 let delta = i32::from((wp.0 >> 16) as u16 as i16);
-                pane.hover = None;
                 if !self.wheel_slider(delta) {
                     match self.pane_scroll {
                         Some(info) if info.bar => {
@@ -387,9 +419,6 @@ impl App {
             WM_CHAR => {
                 let c = super::joined(&mut self.half_char, wp.0 as u16);
                 if c.is_some_and(|c| self.with_pane_panel(|p, ctx| p.on_char(c, ctx)) == Some(true)) {
-                    if let Some(p) = &mut self.pane {
-                        p.hover = None;
-                    }
                     self.draw_pane();
                 }
             }
