@@ -22,8 +22,17 @@ pub fn spread(strength: f32) -> f32 {
     strength.clamp(0.0, 100.0) / 100.0 * MOST
 }
 
+/// The effect's source. The compositor expects the same object every time it
+/// asks, and the parameter Windows makes is free of any thread.
+struct Held(IGraphicsEffectSource);
+
+// SAFETY: `CompositionEffectSourceParameter` is an agile object.
+unsafe impl Send for Held {}
+unsafe impl Sync for Held {}
+
 #[implement(IGraphicsEffect, IGraphicsEffectSource, IGraphicsEffectD2D1Interop)]
 struct Blur {
+    source: Held,
     spread: f32,
 }
 
@@ -66,8 +75,7 @@ impl IGraphicsEffectD2D1Interop_Impl for Blur_Impl {
         if index != 0 {
             return Err(E_INVALIDARG.into());
         }
-        // Made when asked: an effect must hold nothing that is bound to a thread.
-        CompositionEffectSourceParameter::Create(&HSTRING::from(SOURCE))?.cast()
+        Ok(self.source.0.clone())
     }
 
     fn GetSourceCount(&self) -> Result<u32> {
@@ -77,7 +85,8 @@ impl IGraphicsEffectD2D1Interop_Impl for Blur_Impl {
 
 /// `behind`, blurred by `strength` (0 to 100) more.
 pub fn blurred(c: &Compositor, behind: &CompositionBrush, strength: f32) -> Result<CompositionBrush> {
-    let effect: IGraphicsEffect = Blur { spread: spread(strength) }.into();
+    let source: IGraphicsEffectSource = CompositionEffectSourceParameter::Create(&HSTRING::from(SOURCE))?.cast()?;
+    let effect: IGraphicsEffect = Blur { source: Held(source), spread: spread(strength) }.into();
     let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
     brush.SetSourceParameter(&HSTRING::from(SOURCE), behind)?;
     brush.cast()
