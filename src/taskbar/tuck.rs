@@ -120,8 +120,9 @@ pub(super) fn wants_full(width: BarWidth, maximised_here: bool) -> bool {
 
 /// Whether Start or Search is open in front on the screen `id`.
 fn panel_here(id: &str) -> bool {
-    winwatch::shell_panel_in_front().is_some()
-        && winwatch::foreground().and_then(|h| see(HWND(h as *mut _))).is_some_and(|(on, _)| on == id)
+    super::pane_on(id)
+        || winwatch::shell_panel_in_front().is_some()
+            && winwatch::foreground().and_then(|h| see(HWND(h as *mut _))).is_some_and(|(on, _)| on == id)
 }
 
 /// A window and the screen it is on.

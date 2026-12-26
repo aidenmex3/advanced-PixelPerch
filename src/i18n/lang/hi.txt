@@ -664,8 +664,6 @@ Open network	खुला नेटवर्क
 Clear sky	साफ़ आसमान
 Thin line while music plays	संगीत चलते समय पतली लाइन
 The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
-Song title on the closed island	बंद आइलैंड पर गाने का नाम
-Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
 Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
 With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
 Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
@@ -785,7 +783,6 @@ App settings and uninstall	ऐप सेटिंग्स और अनइं�
 Back	वापस
 Best match	सबसे अच्छा मिलान
 Blur	धुंधलापन
-Blur {}%	धुंधलापन {}%
 Bottom colour	निचला रंग
 Charging	चार्ज हो रहा है
 Circle	गोला
@@ -802,7 +799,6 @@ Grid	ग्रिड
 Hardware pane	हार्डवेयर पैन
 Hardware pane height	हार्डवेयर पैन की ऊँचाई
 Height	ऊँचाई
-How much shows through; 0 is solid	कितना आर-पार दिखे; 0 ठोस है
 Hue	रंगत
 Icon shape	आइकन का आकार
 List	सूची
@@ -841,5 +837,38 @@ Top colour	ऊपरी रंग
 Unpin	अनपिन
 Up time: {}	चालू समय: {}
 What you open often shows up here	जो आप अक्सर खोलते हैं वह यहाँ दिखता है
-Your own colours: the brush button in Start	आपके रंग: स्टार्ट में ब्रश बटन
 Mobility Center	मोबिलिटी सेंटर
+A finger pulls the island open and a tucked dock up	उंगली से आइलैंड खुलता है और छिपा डॉक ऊपर आता है
+App volume	ऐप वॉल्यूम
+As Windows lays them out, or as a phone does	Windows जैसा या फ़ोन जैसा
+Both	दोनों
+Click a tile to show or hide it; < > moves it.	टाइल दिखाने या छिपाने के लिए क्लिक करें; < > से खिसकाएँ।
+Click elsewhere	कहीं और क्लिक
+Close dock panes	डॉक पैनल बंद करें
+Close the open island	खुला आइलैंड बंद करें
+Colours behind the island, the dock and the panes	आइलैंड, डॉक और पैनल के पीछे के रंग
+Dark mode	डार्क मोड
+Done	हो गया
+Edit	बदलें
+Frosts what is behind the island, the dock and the panes	आइलैंड, डॉक और पैनल के पीछे की चीज़ें धुंधली करता है
+How solid the dock's panes are	डॉक के पैनल कितने ठोस हों
+Nothing	कुछ नहीं
+Of the shortcuts in Start	Start के शॉर्टकट का
+On a click elsewhere, or when the pointer leaves them	कहीं और क्लिक करने पर या पॉइंटर हटने पर
+Opacity {}%	अपारदर्शिता {}%
+Pane opacity	पैनल अपारदर्शिता
+Phone	फ़ोन
+Pointer leaves	पॉइंटर हटे
+Portrait	पोर्ट्रेट
+Quick settings style	त्वरित सेटिंग की शैली
+Shortcut icon shape	शॉर्टकट आइकन का आकार
+Shortcut icon size	शॉर्टकट आइकन का माप
+Song title	गाने का नाम
+Spatial sound	स्थानिक ध्वनि
+The same as the top for one plain colour	एक सादे रंग के लिए ऊपर वाला ही
+This screen can't be turned	यह स्क्रीन घुमाई नहीं जा सकती
+Touch mode	टच मोड
+What the closed island shows beside the cover	बंद आइलैंड कवर के पास क्या दिखाए
+When the pointer leaves it, or only on a click elsewhere	पॉइंटर हटने पर, या सिर्फ़ कहीं और क्लिक पर
+While music plays	संगीत चलते समय
+Windows didn't change the spatial sound	Windows ने स्थानिक ध्वनि नहीं बदली

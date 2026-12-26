@@ -664,8 +664,6 @@ Open network	Réseau ouvert
 Clear sky	Ciel dégagé
 Thin line while music plays	Ligne fine pendant la musique
 The closed island stays a thin line; hover it to see the music	L'îlot fermé reste une ligne fine ; survolez-le pour voir la musique
-Song title on the closed island	Titre du morceau sur l'île fermée
-Wider while music plays, with the title and artist beside the cover	Plus large pendant la musique, avec le titre et l'artiste à côté de la pochette
 Windows go under the dock	Les fenêtres passent sous le dock
 With Auto-hide off: maximised windows fill the screen	Masquage auto désactivé : les fenêtres agrandies occupent tout l'écran
 Line on Show desktop	Ligne sur Afficher le Bureau
@@ -785,7 +783,6 @@ App settings and uninstall	Paramètres et désinstallation de l’application
 Back	Retour
 Best match	Meilleur résultat
 Blur	Flou
-Blur {}%	Flou {}%
 Bottom colour	Couleur du bas
 Charging	En charge
 Circle	Cercle
@@ -802,7 +799,6 @@ Grid	Grille
 Hardware pane	Volet matériel
 Hardware pane height	Hauteur du volet matériel
 Height	Hauteur
-How much shows through; 0 is solid	Ce qui transparaît ; 0 est opaque
 Hue	Teinte
 Icon shape	Forme des icônes
 List	Liste
@@ -841,5 +837,38 @@ Top colour	Couleur du haut
 Unpin	Détacher
 Up time: {}	Allumé depuis : {}
 What you open often shows up here	Ce que vous ouvrez souvent apparaît ici
-Your own colours: the brush button in Start	Vos couleurs : le bouton pinceau dans Démarrer
 Mobility Center	Centre de mobilité
+A finger pulls the island open and a tucked dock up	Un doigt ouvre l’île et fait remonter le dock masqué
+App volume	Volume par appli
+As Windows lays them out, or as a phone does	Disposés comme sous Windows ou comme sur un téléphone
+Both	Les deux
+Click a tile to show or hide it; < > moves it.	Cliquez sur une tuile pour l’afficher ou la masquer ; < > la déplace.
+Click elsewhere	Clic ailleurs
+Close dock panes	Fermer les volets du dock
+Close the open island	Fermer l’île ouverte
+Colours behind the island, the dock and the panes	Couleurs de fond de l’île, du dock et des volets
+Dark mode	Mode sombre
+Done	Terminé
+Edit	Modifier
+Frosts what is behind the island, the dock and the panes	Floute ce qui est derrière l’île, le dock et les volets
+How solid the dock's panes are	Opacité des volets du dock
+Nothing	Rien
+Of the shortcuts in Start	Des raccourcis de Démarrer
+On a click elsewhere, or when the pointer leaves them	Au clic ailleurs ou quand le pointeur les quitte
+Opacity {}%	Opacité {} %
+Pane opacity	Opacité des volets
+Phone	Téléphone
+Pointer leaves	Le pointeur sort
+Portrait	Portrait
+Quick settings style	Style des réglages rapides
+Shortcut icon shape	Forme des icônes de raccourci
+Shortcut icon size	Taille des icônes de raccourci
+Song title	Titre du morceau
+Spatial sound	Son spatial
+The same as the top for one plain colour	La même qu’en haut pour une couleur unie
+This screen can't be turned	Cet écran ne peut pas pivoter
+Touch mode	Mode tactile
+What the closed island shows beside the cover	Ce que l’île fermée affiche à côté de la pochette
+When the pointer leaves it, or only on a click elsewhere	Quand le pointeur la quitte, ou seulement au clic ailleurs
+While music plays	Pendant la musique
+Windows didn't change the spatial sound	Windows n’a pas changé le son spatial

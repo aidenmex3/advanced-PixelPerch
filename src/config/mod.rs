@@ -151,11 +151,15 @@ pub struct General {
     /// Themes that don't choose an accent of their own use Windows' accent
     /// colour, and follow it when it changes. Off: the usual cyan.
     pub windows_accent: bool,
+    /// Made for fingers: a touch opens the island and calls a tucked dock.
+    pub touch: bool,
+    /// Blur added to Windows' own behind the glass, 0 to 100.
+    pub blur: f32,
 }
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false }
+        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false, touch: false, blur: 0.0 }
     }
 }
 
@@ -170,6 +174,8 @@ pub struct IslandCfg {
     pub expanded_h: f32,
     pub radius_collapsed: f32,
     pub radius_expanded: f32,
+    /// When the open island closes: the pointer leaving, or a click elsewhere.
+    pub close: IslandClose,
     /// Gap from the top edge; ignored when `shape = "hanging"`.
     pub top_offset: f32,
     pub collapse_delay_ms: u32,
@@ -225,6 +231,7 @@ impl Default for IslandCfg {
             radius_collapsed: 17.0,
             radius_expanded: 28.0,
             top_offset: 8.0,
+            close: IslandClose::Leave,
             collapse_delay_ms: 350,
             open_on: OpenOn::Hover,
             key: Hotkey::default(),
@@ -257,6 +264,12 @@ pub struct Theme {
     /// The user chose how solid it is: used as it is, even without a blur.
     #[serde(skip)]
     pub chosen: bool,
+    /// The far end of a gradient that starts at `tint`.
+    #[serde(skip)]
+    pub tint2: Option<Rgba>,
+    /// Blur added behind the glass (`general.blur`).
+    #[serde(skip)]
+    pub blur: f32,
 }
 
 const ACCENT: Rgba = Rgba(0x2B, 0xE4, 0xEA, 0xFF);
@@ -275,6 +288,8 @@ impl Default for Theme {
             subtext: WHITE_DIM,
             accent: ACCENT,
             chosen: false,
+            tint2: None,
+            blur: 0.0,
         }
     }
 }
@@ -293,7 +308,28 @@ impl Theme {
     fn with_opacity(&self, percent: f32) -> Theme {
         let a = (percent.clamp(OPACITY_MIN, 100.0) * 2.55).round() as u8;
         let backdrop = if a == 0xFF { Backdrop::Solid } else { Backdrop::Glass };
-        Theme { backdrop, tint: Rgba(self.tint.0, self.tint.1, self.tint.2, a), chosen: true, ..self.clone() }
+        let tint2 = self.tint2.map(|t| Rgba(t.0, t.1, t.2, a));
+        Theme { backdrop, tint: Rgba(self.tint.0, self.tint.1, self.tint.2, a), tint2, chosen: true, ..self.clone() }
+    }
+
+    /// The chosen background and accent over the theme's own, for the island,
+    /// the dock and the panes alike.
+    pub fn coloured(&self, cfg: &PaneCfg, blur: f32) -> Theme {
+        let mut t = Theme { blur: blur.clamp(0.0, 100.0), ..self.clone() };
+        if let Some((a, b)) = gradient_of(cfg) {
+            let alpha = t.tint.3;
+            t.tint = Rgba(a.0, a.1, a.2, alpha);
+            t.tint2 = Some(Rgba(b.0, b.1, b.2, alpha));
+            // Text that reads on the chosen colours.
+            let light = (brightness(a) + brightness(b)) / 2 > 150;
+            let v = if light { 0x1C } else { 0xFF };
+            t.text = Rgba(v, v, v, 0xFF);
+            t.subtext = Rgba(v, v, v, 0x99);
+        }
+        if let Some(a) = hex_colour(&cfg.accent) {
+            t.accent = a;
+        }
+        t
     }
 }
 
@@ -356,6 +392,8 @@ fn builtin_themes() -> [(&'static str, Theme); 11] {
                 subtext: INK_DIM,
                 accent: ACCENT,
                 chosen: false,
+                tint2: None,
+                blur: 0.0,
             },
         ),
         ("ocean", glass((0x0B, 0x25, 0x3B), Rgba(0x66, 0xCC, 0xFF, 0xFF))),
@@ -407,6 +445,9 @@ pub struct MusicCfg {
     pub icons_only: bool,
     /// The time between the cover and the bars on the closed island (#57).
     pub clock: bool,
+    /// What the closed island shows while music plays; `auto` goes by
+    /// `clock` and `island.music_title`.
+    pub closed: MusicClosed,
     /// Show the connected Bluetooth device's battery in the music tab.
     pub bt_battery: bool,
 }
@@ -743,6 +784,9 @@ pub struct TaskbarCfg {
     pub tray_order: Vec<String>,
     /// Items after the divider, before the Show desktop strip (#70).
     pub status_order: Vec<StatusItem>,
+    /// When a dock that hides and its pane go: a click elsewhere, or the
+    /// pointer leaving both.
+    pub close: DockClose,
 }
 
 impl Default for TaskbarCfg {
@@ -787,6 +831,7 @@ impl Default for TaskbarCfg {
             windows_pins: None,
             tray_order: Vec::new(),
             status_order: Vec::new(),
+            close: DockClose::Click,
         }
     }
 }
@@ -904,8 +949,12 @@ pub struct PaneCfg {
     pub start_style: StartStyle,
     /// The shape behind the icons of pinned apps.
     pub tile_shape: TileShape,
-    /// How much shows through the panes, blurred (0 is solid).
-    pub blur: f32,
+    /// How solid the panes are, in percent.
+    pub opacity: f32,
+    /// Quick settings as Windows lays them out, or as a phone does.
+    pub quick_style: QuickStyle,
+    /// The size of the shortcuts' icons in Start.
+    pub tile_size: f32,
     /// The panes' background colours.
     pub gradient: Gradient,
     /// "#RRGGBB", used with `gradient = "custom"`.
@@ -942,7 +991,43 @@ macro_rules! option {
 option!(StartStyle { Windows = "windows", Grid = "grid", List = "list" });
 option!(TileShape { Windows = "windows", Circle = "circle", Square = "square" });
 option!(Gradient { Theme = "theme", Ocean = "ocean", Sunset = "sunset", Forest = "forest", Violet = "violet", Custom = "custom" });
-option!(Columns { Three = "3", Four = "4" });
+option!(Columns { Four = "4", Three = "3" });
+option!(QuickStyle { Windows = "windows", Phone = "phone" });
+option!(MusicClosed { Auto = "auto", Hide = "hide", Clock = "clock", Title = "title", Both = "both" });
+option!(IslandClose { Leave = "leave", Click = "click" });
+option!(DockClose { Click = "click", Leave = "leave" });
+
+impl MusicClosed {
+    /// What is shown, `title` and `clock` being the older switches.
+    pub fn resolve(self, title: bool, clock: bool) -> MusicClosed {
+        match self {
+            MusicClosed::Auto if title => MusicClosed::Title,
+            MusicClosed::Auto if clock => MusicClosed::Clock,
+            MusicClosed::Auto => MusicClosed::Hide,
+            chosen => chosen,
+        }
+    }
+}
+
+/// The two ends of the chosen background; `None` keeps the theme's.
+pub fn gradient_of(cfg: &PaneCfg) -> Option<(Rgba, Rgba)> {
+    let pair = |a: u32, b: u32| {
+        let c = |v: u32| Rgba((v >> 16) as u8, (v >> 8) as u8, v as u8, 0xFF);
+        Some((c(a), c(b)))
+    };
+    match cfg.gradient {
+        Gradient::Theme => None,
+        Gradient::Ocean => pair(0x0F2A4A, 0x0E5A6B),
+        Gradient::Sunset => pair(0x4A1D3F, 0x9A4A22),
+        Gradient::Forest => pair(0x10291F, 0x2D5A3A),
+        Gradient::Violet => pair(0x23184A, 0x5B2A7A),
+        Gradient::Custom => Some((hex_colour(&cfg.color)?, hex_colour(&cfg.color2)?)),
+    }
+}
+
+fn brightness(c: Rgba) -> u32 {
+    (u32::from(c.0) * 3 + u32::from(c.1) * 6 + u32::from(c.2)) / 10
+}
 
 impl Columns {
     pub fn count(self) -> usize {
@@ -971,13 +1056,15 @@ impl Default for PaneCfg {
             tiles: Vec::new(),
             start_style: StartStyle::Windows,
             tile_shape: TileShape::Windows,
-            blur: 40.0,
+            opacity: 70.0,
+            quick_style: QuickStyle::Windows,
+            tile_size: 40.0,
             gradient: Gradient::Theme,
             color: "#1E3A5F".into(),
             color2: "#3B1E5F".into(),
             accent: String::new(),
-            hardware_height: 820.0,
-            columns: Columns::Three,
+            hardware_height: 700.0,
+            columns: Columns::Four,
             activity_on_island: false,
         }
     }
@@ -1130,6 +1217,8 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
     })?;
     cfg.add_builtin_themes();
     accent::apply(&mut cfg, text);
+    let (pane, blur) = (cfg.pane.clone(), cfg.general.blur);
+    cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.coloured(&pane, blur))).collect();
     if let Some(percent) = cfg.island.opacity {
         cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.with_opacity(percent))).collect();
     }

@@ -664,8 +664,6 @@ Open network	Rede aberta
 Clear sky	Céu limpo
 Thin line while music plays	Linha fina enquanto toca música
 The closed island stays a thin line; hover it to see the music	A ilha fechada continua uma linha fina; passe o ponteiro para ver a música
-Song title on the closed island	Título da música na ilha fechada
-Wider while music plays, with the title and artist beside the cover	Mais larga enquanto toca música, com o título e o artista ao lado da capa
 Windows go under the dock	Janelas passam sob o dock
 With Auto-hide off: maximised windows fill the screen	Com Ocultar automaticamente desativado: janelas maximizadas ocupam a tela inteira
 Line on Show desktop	Linha no Mostrar área de trabalho
@@ -785,7 +783,6 @@ App settings and uninstall	Configurações e desinstalação do app
 Back	Voltar
 Best match	Melhor resultado
 Blur	Desfoque
-Blur {}%	Desfoque {}%
 Bottom colour	Cor de baixo
 Charging	Carregando
 Circle	Círculo
@@ -802,7 +799,6 @@ Grid	Grade
 Hardware pane	Painel de hardware
 Hardware pane height	Altura do painel de hardware
 Height	Altura
-How much shows through; 0 is solid	Quanto aparece através; 0 é sólido
 Hue	Matiz
 Icon shape	Forma dos ícones
 List	Lista
@@ -841,5 +837,38 @@ Top colour	Cor de cima
 Unpin	Desafixar
 Up time: {}	Tempo ligado: {}
 What you open often shows up here	O que você abre com frequência aparece aqui
-Your own colours: the brush button in Start	Suas cores: o botão de pincel no Iniciar
 Mobility Center	Central de Mobilidade
+A finger pulls the island open and a tucked dock up	Um dedo abre a ilha e puxa o dock recolhido
+App volume	Volume por app
+As Windows lays them out, or as a phone does	Como no Windows ou como num celular
+Both	Ambos
+Click a tile to show or hide it; < > moves it.	Clique num bloco para mostrar ou ocultar; < > move.
+Click elsewhere	Clique fora
+Close dock panes	Fechar painéis do dock
+Close the open island	Fechar a ilha aberta
+Colours behind the island, the dock and the panes	Cores de fundo da ilha, do dock e dos painéis
+Dark mode	Modo escuro
+Done	Concluído
+Edit	Editar
+Frosts what is behind the island, the dock and the panes	Desfoca o que está atrás da ilha, do dock e dos painéis
+How solid the dock's panes are	Quão sólidos são os painéis do dock
+Nothing	Nada
+Of the shortcuts in Start	Dos atalhos no Iniciar
+On a click elsewhere, or when the pointer leaves them	Ao clicar fora ou quando o ponteiro sai
+Opacity {}%	Opacidade {}%
+Pane opacity	Opacidade dos painéis
+Phone	Celular
+Pointer leaves	Ponteiro sai
+Portrait	Retrato
+Quick settings style	Estilo das configurações rápidas
+Shortcut icon shape	Forma dos ícones de atalho
+Shortcut icon size	Tamanho dos ícones de atalho
+Song title	Título da música
+Spatial sound	Áudio espacial
+The same as the top for one plain colour	Igual à de cima para uma cor só
+This screen can't be turned	Esta tela não pode ser girada
+Touch mode	Modo de toque
+What the closed island shows beside the cover	O que a ilha fechada mostra ao lado da capa
+When the pointer leaves it, or only on a click elsewhere	Quando o ponteiro sai ou só ao clicar fora
+While music plays	Enquanto toca música
+Windows didn't change the spatial sound	O Windows não mudou o áudio espacial

@@ -664,8 +664,6 @@ Open network	Открытая сеть
 Clear sky	Ясно
 Thin line while music plays	Тонкая линия во время музыки
 The closed island stays a thin line; hover it to see the music	Закрытый остров остаётся тонкой линией; наведите указатель, чтобы увидеть музыку
-Song title on the closed island	Название песни на закрытом острове
-Wider while music plays, with the title and artist beside the cover	Шире, пока играет музыка: название и исполнитель рядом с обложкой
 Windows go under the dock	Окна заходят под док
 With Auto-hide off: maximised windows fill the screen	При выключенном автоскрытии: развернутые окна занимают весь экран
 Line on Show desktop	Линия на «Показать рабочий стол»
@@ -785,7 +783,6 @@ App settings and uninstall	Параметры и удаление приложе
 Back	Назад
 Best match	Лучшее совпадение
 Blur	Размытие
-Blur {}%	Размытие {}%
 Bottom colour	Нижний цвет
 Charging	Заряжается
 Circle	Круг
@@ -802,7 +799,6 @@ Grid	Сетка
 Hardware pane	Панель оборудования
 Hardware pane height	Высота панели оборудования
 Height	Высота
-How much shows through; 0 is solid	Насколько просвечивает; 0 — непрозрачно
 Hue	Оттенок
 Icon shape	Форма значков
 List	Список
@@ -841,5 +837,38 @@ Top colour	Верхний цвет
 Unpin	Открепить
 Up time: {}	Время работы: {}
 What you open often shows up here	Здесь появится то, что вы часто открываете
-Your own colours: the brush button in Start	Свои цвета: кнопка с кистью в «Пуске»
 Mobility Center	Центр мобильности
+A finger pulls the island open and a tucked dock up	Палец открывает островок и вытягивает скрытый док
+App volume	Громкость приложений
+As Windows lays them out, or as a phone does	Как в Windows или как в телефоне
+Both	Оба
+Click a tile to show or hide it; < > moves it.	Щёлкните плитку, чтобы показать или скрыть; < > перемещает.
+Click elsewhere	Щелчок вне
+Close dock panes	Закрывать панели дока
+Close the open island	Закрывать открытый островок
+Colours behind the island, the dock and the panes	Цвета фона островка, дока и панелей
+Dark mode	Тёмная тема
+Done	Готово
+Edit	Изменить
+Frosts what is behind the island, the dock and the panes	Размывает то, что за островком, доком и панелями
+How solid the dock's panes are	Насколько непрозрачны панели дока
+Nothing	Ничего
+Of the shortcuts in Start	Ярлыков в меню «Пуск»
+On a click elsewhere, or when the pointer leaves them	По щелчку вне панели или когда указатель уходит
+Opacity {}%	Непрозрачность {}%
+Pane opacity	Непрозрачность панелей
+Phone	Телефон
+Pointer leaves	Указатель уходит
+Portrait	Портрет
+Quick settings style	Стиль быстрых настроек
+Shortcut icon shape	Форма значков ярлыков
+Shortcut icon size	Размер значков ярлыков
+Song title	Название песни
+Spatial sound	Пространственный звук
+The same as the top for one plain colour	Как верхний — для одного цвета
+This screen can't be turned	Этот экран нельзя повернуть
+Touch mode	Сенсорный режим
+What the closed island shows beside the cover	Что закрытый островок показывает рядом с обложкой
+When the pointer leaves it, or only on a click elsewhere	Когда указатель уходит или только по щелчку вне
+While music plays	Пока играет музыка
+Windows didn't change the spatial sound	Windows не изменила пространственный звук

@@ -1,3 +1,4 @@
+pub mod blur;
 pub mod device;
 pub mod image;
 pub mod island;

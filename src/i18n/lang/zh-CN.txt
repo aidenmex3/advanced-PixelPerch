@@ -664,8 +664,6 @@ Open network	开放网络
 Clear sky	晴
 Thin line while music plays	播放音乐时保持细线
 The closed island stays a thin line; hover it to see the music	收起的灵动岛保持为细线；悬停即可查看音乐
-Song title on the closed island	收起的灵动岛上显示歌名
-Wider while music plays, with the title and artist beside the cover	播放音乐时变宽，在封面旁显示歌名和歌手
 Windows go under the dock	窗口延伸到程序坞下方
 With Auto-hide off: maximised windows fill the screen	关闭自动隐藏时：最大化的窗口占满整个屏幕
 Line on Show desktop	显示桌面上的线条
@@ -785,7 +783,6 @@ App settings and uninstall	应用设置和卸载
 Back	返回
 Best match	最佳匹配
 Blur	模糊
-Blur {}%	模糊 {}%
 Bottom colour	底部颜色
 Charging	正在充电
 Circle	圆形
@@ -802,7 +799,6 @@ Grid	网格
 Hardware pane	硬件面板
 Hardware pane height	硬件面板高度
 Height	高度
-How much shows through; 0 is solid	透出程度；0 为不透明
 Hue	色相
 Icon shape	图标形状
 List	列表
@@ -841,5 +837,38 @@ Top colour	顶部颜色
 Unpin	取消固定
 Up time: {}	运行时间：{}
 What you open often shows up here	常打开的内容会显示在这里
-Your own colours: the brush button in Start	自定义颜色：开始菜单中的画笔按钮
 Mobility Center	移动中心
+A finger pulls the island open and a tucked dock up	手指即可拉开灵动岛、唤出隐藏的 Dock
+App volume	应用音量
+As Windows lays them out, or as a phone does	按 Windows 方式或手机方式排列
+Both	两者
+Click a tile to show or hide it; < > moves it.	单击磁贴以显示或隐藏；< > 移动。
+Click elsewhere	单击别处
+Close dock panes	关闭 Dock 面板
+Close the open island	关闭展开的灵动岛
+Colours behind the island, the dock and the panes	灵动岛、Dock 和面板的背景颜色
+Dark mode	深色模式
+Done	完成
+Edit	编辑
+Frosts what is behind the island, the dock and the panes	模糊灵动岛、Dock 和面板后面的内容
+How solid the dock's panes are	Dock 面板的不透明程度
+Nothing	无
+Of the shortcuts in Start	“开始”中快捷方式的
+On a click elsewhere, or when the pointer leaves them	单击别处或指针移开时
+Opacity {}%	不透明度 {}%
+Pane opacity	面板不透明度
+Phone	手机
+Pointer leaves	指针移开
+Portrait	纵向
+Quick settings style	快速设置样式
+Shortcut icon shape	快捷方式图标形状
+Shortcut icon size	快捷方式图标大小
+Song title	歌曲名
+Spatial sound	空间音效
+The same as the top for one plain colour	与顶部相同即为纯色
+This screen can't be turned	此屏幕无法旋转
+Touch mode	触控模式
+What the closed island shows beside the cover	收起的灵动岛在封面旁显示的内容
+When the pointer leaves it, or only on a click elsewhere	指针移开时，或仅在单击别处时
+While music plays	播放音乐时
+Windows didn't change the spatial sound	Windows 未更改空间音效

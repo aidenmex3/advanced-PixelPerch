@@ -205,12 +205,28 @@ enum Deferred {
     Number(usize, bool),
 }
 
+/// The screen (monitor id) with one of our panes open: its dock stays out.
+pub fn set_pane(screen: Option<String>) {
+    PANE_ON.with_borrow_mut(|p| *p = screen);
+    on_foreground();
+}
+
+fn pane_on(screen: &str) -> bool {
+    PANE_ON.with_borrow(|p| p.as_deref() == Some(screen))
+}
+
+/// Whether the point (physical px) is on a dock.
+pub fn over_dock(x: i32, y: i32) -> bool {
+    HOST.with(|h| h.try_borrow().ok().is_some_and(|h| h.as_ref().is_some_and(|h| h.bars.iter().any(|b| b.rect.contains(x, y)))))
+}
+
 /// The screen edge the dock is on; `None` without a dock, or while it is busy.
 pub fn side() -> Option<geometry::Side> {
     HOST.with(|h| h.try_borrow().ok()?.as_ref().map(|h| h.side))
 }
 
 thread_local! {
+    static PANE_ON: RefCell<Option<String>> = const { RefCell::new(None) };
     static HOST: RefCell<Option<Host>> = const { RefCell::new(None) };
     /// True while the host runs; see the module notes.
     static BUSY: Cell<bool> = const { Cell::new(false) };
@@ -407,6 +423,7 @@ fn run(job: Deferred) {
 
 /// Starts, changes or stops the taskbar to match `cfg.taskbar`.
 pub fn sync(cfg: &Config, dev: &RenderDevice, tx: &EventSender) {
+    bar::set_touch(cfg.general.touch);
     run(Deferred::Sync(Box::new(cfg.clone()), dev.clone(), tx.clone()));
 }
 
@@ -1408,6 +1425,12 @@ impl Host {
             WM_MOUSEMOVE if self.bars[i].hiding.place() != Place::Out => self.on_edge_touch(i),
             // Clicks on the edge aren't clicks on the tucked dock's buttons.
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
+            // A finger on the edge calls the dock at once: it doesn't rest there.
+            WM_LBUTTONDOWN if self.bars[i].hiding.place() != Place::Out => {
+                if bar::touch() {
+                    self.call_out(i);
+                }
+            }
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
                 let hit = self.bars[i].hit(x, y);

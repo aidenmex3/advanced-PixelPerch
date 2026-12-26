@@ -664,8 +664,6 @@ Open network	개방형 네트워크
 Clear sky	맑음
 Thin line while music plays	음악 재생 중에도 얇은 선
 The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
-Song title on the closed island	닫힌 아일랜드에 곡 제목 표시
-Wider while music plays, with the title and artist beside the cover	음악이 재생되는 동안 넓어지며 커버 옆에 제목과 아티스트를 표시
 Windows go under the dock	창이 독 아래까지 확장
 With Auto-hide off: maximised windows fill the screen	자동 숨기기가 꺼져 있을 때: 최대화된 창이 화면 전체를 채웁니다
 Line on Show desktop	바탕 화면 보기의 선
@@ -785,7 +783,6 @@ App settings and uninstall	앱 설정 및 제거
 Back	뒤로
 Best match	가장 일치하는 항목
 Blur	흐림
-Blur {}%	흐림 {}%
 Bottom colour	아래 색
 Charging	충전 중
 Circle	원
@@ -802,7 +799,6 @@ Grid	격자
 Hardware pane	하드웨어 창
 Hardware pane height	하드웨어 창 높이
 Height	높이
-How much shows through; 0 is solid	비치는 정도, 0은 불투명
 Hue	색상
 Icon shape	아이콘 모양
 List	목록
@@ -841,5 +837,38 @@ Top colour	위 색
 Unpin	고정 해제
 Up time: {}	가동 시간: {}
 What you open often shows up here	자주 여는 항목이 여기에 표시됩니다
-Your own colours: the brush button in Start	나만의 색: 시작의 붓 버튼
 Mobility Center	모바일 센터
+A finger pulls the island open and a tucked dock up	손가락으로 아일랜드를 열고 숨은 독을 끌어올립니다
+App volume	앱 볼륨
+As Windows lays them out, or as a phone does	Windows 방식 또는 휴대폰 방식
+Both	둘 다
+Click a tile to show or hide it; < > moves it.	타일을 클릭해 표시/숨김, < > 로 이동
+Click elsewhere	다른 곳 클릭
+Close dock panes	독 창 닫기
+Close the open island	열린 아일랜드 닫기
+Colours behind the island, the dock and the panes	아일랜드, 독, 창의 배경색
+Dark mode	다크 모드
+Done	완료
+Edit	편집
+Frosts what is behind the island, the dock and the panes	아일랜드, 독, 창 뒤를 흐리게 합니다
+How solid the dock's panes are	독 창의 불투명한 정도
+Nothing	없음
+Of the shortcuts in Start	시작의 바로 가기
+On a click elsewhere, or when the pointer leaves them	다른 곳을 클릭하거나 포인터가 벗어날 때
+Opacity {}%	불투명도 {}%
+Pane opacity	창 불투명도
+Phone	휴대폰
+Pointer leaves	포인터 벗어남
+Portrait	세로
+Quick settings style	빠른 설정 스타일
+Shortcut icon shape	바로 가기 아이콘 모양
+Shortcut icon size	바로 가기 아이콘 크기
+Song title	곡 제목
+Spatial sound	공간 음향
+The same as the top for one plain colour	위와 같게 하면 단색
+This screen can't be turned	이 화면은 회전할 수 없습니다
+Touch mode	터치 모드
+What the closed island shows beside the cover	닫힌 아일랜드가 표지 옆에 보여 주는 것
+When the pointer leaves it, or only on a click elsewhere	포인터가 벗어날 때 또는 다른 곳을 클릭할 때만
+While music plays	음악 재생 중
+Windows didn't change the spatial sound	Windows가 공간 음향을 변경하지 않았습니다

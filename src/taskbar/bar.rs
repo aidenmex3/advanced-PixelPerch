@@ -283,6 +283,19 @@ fn comes_forward(place: Place, moved: bool) -> bool {
     }
 }
 
+/// Touch mode (`general.touch`).
+static TOUCH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// A tucked dock's strip in touch mode (DIP).
+const TOUCH_STRIP: f32 = 14.0;
+
+pub fn set_touch(on: bool) {
+    TOUCH.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn touch() -> bool {
+    TOUCH.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 pub struct Bar {
     pub hwnd: HWND,
     pub monitor: MonitorInfo,
@@ -640,7 +653,9 @@ impl Bar {
 
     /// Where the pointer calls a tucked dock.
     pub fn strip(&self) -> RectI {
-        hide::strip_rect(self.dock.unwrap_or(self.rect), self.monitor.rect, STRIP_PX, self.side)
+        // Wide enough for a finger in touch mode.
+        let px = if touch() { (TOUCH_STRIP * self.monitor.scale).round() as i32 } else { STRIP_PX };
+        hide::strip_rect(self.dock.unwrap_or(self.rect), self.monitor.rect, px, self.side)
     }
 
     /// From its place to just past its edge (px).
@@ -862,7 +877,8 @@ impl Bar {
             RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }
         });
         let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
-        if let Err(e) = self.visual.set_highlight(cell, HIGHLIGHT_RADIUS * s, c) {
+        // As the island lights what is under the pointer: it fades, and never travels.
+        if let Err(e) = self.visual.set_hover(cell, HIGHLIGHT_RADIUS * s, c, crate::ui::hover::animations_on()) {
             log::debug(&format!("taskbar hover failed: {e}"));
         }
     }

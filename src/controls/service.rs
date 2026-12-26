@@ -47,6 +47,11 @@ pub enum ControlAction {
     Camera(bool),
     EnergySaver(bool),
     LiveCaptions(bool),
+    Spatial(bool),
+    DarkMode(bool),
+    Portrait(bool),
+    /// PixelPerch's touch mode.
+    Touch(bool),
     /// Open a Windows page or flyout.
     Open(&'static str),
     /// Press a shortcut (Win+K cast, Win+P project).
@@ -83,6 +88,11 @@ pub struct ControlsState {
     pub camera: Option<bool>,
     /// Whether spatial sound is on; None where it isn't offered.
     pub spatial: Option<bool>,
+    /// The speakers take Dolby Atmos.
+    pub atmos: bool,
+    pub dark: Option<bool>,
+    pub portrait: Option<bool>,
+    pub touch: bool,
     /// The chosen screen's brightness.
     pub brightness: Option<f32>,
     /// The screen the brightness slider changes, and how many can change.
@@ -128,7 +138,7 @@ pub fn coalesce(actions: Vec<ControlAction>) -> Vec<ControlAction> {
         let switch = matches!(
             a,
             A::SpeakerMute(_) | A::MicMute(_) | A::Camera(_) | A::Wifi(_) | A::Bluetooth(_) | A::Airplane(_) | A::NightLight(_)
-                | A::Hotspot(_) | A::Nearby(_) | A::EnergySaver(_) | A::LiveCaptions(_)
+                | A::Hotspot(_) | A::Nearby(_) | A::EnergySaver(_) | A::LiveCaptions(_) | A::Spatial(_) | A::DarkMode(_) | A::Portrait(_) | A::Touch(_)
         );
         if let A::AppVolume(key, _) = &a {
             out.retain(|b| !matches!(b, A::AppVolume(k, _) if k == key));
@@ -480,6 +490,13 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
         ControlAction::Hotspot(on) => network::set_hotspot(*on),
         ControlAction::Nearby(on) => system::set_nearby(*on),
         ControlAction::EnergySaver(on) => set_energy_saver(*on),
+        ControlAction::Spatial(on) => super::modes::set_spatial(*on).inspect_err(|_| system::open("ms-settings:sound")),
+        ControlAction::DarkMode(on) => super::modes::set_dark_mode(*on),
+        ControlAction::Portrait(on) => super::modes::set_portrait(*on),
+        ControlAction::Touch(on) => {
+            crate::taskbar::bar::set_touch(*on);
+            crate::settings::edit::save_key("general", "touch", &on.to_string()).map(drop).map_err(|e| format!("{e:?}"))
+        }
         ControlAction::LiveCaptions(on) => {
             system::set_live_captions(*on, &mut d.procs);
             Ok(())
@@ -543,7 +560,11 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
 }
 
 fn set_energy_saver(on: bool) -> Result<(), String> {
-    system::set_energy_saver(on)?;
+    let switched = system::set_energy_saver(on).and_then(|()| until(k!("Energy saver"), on, system::energy_saver));
+    if switched.is_ok() {
+        return Ok(());
+    }
+    system::saver_threshold(on)?;
     until(k!("Energy saver"), on, system::energy_saver)
 }
 
@@ -582,6 +603,10 @@ fn read(d: &mut Devices, answered: u64, error: Option<String>) -> ControlsState 
         mic_muted: d.audio.as_ref().and_then(|a| a.mic_muted()),
         camera: super::privacy::camera_allowed(),
         spatial: super::privacy::spatial_on(),
+        atmos: super::modes::atmos_supported(),
+        dark: super::modes::dark_mode(),
+        portrait: super::modes::portrait(),
+        touch: crate::taskbar::bar::touch(),
         brightness: d.brightness,
         screen: d.display.chosen(),
         screens: d.display.screens().len(),

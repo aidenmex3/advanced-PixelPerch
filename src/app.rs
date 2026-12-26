@@ -12,6 +12,7 @@ use std::sync::mpsc::Receiver;
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::SystemInformation::GetTickCount64;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::Input::Ime::{GCS_COMPSTR, GCS_RESULTSTR, IME_COMPOSITION_STRING, ISC_SHOWUICOMPOSITIONWINDOW, ImmGetCompositionStringW, ImmGetContext, ImmReleaseContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetCapture, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK};
 use windows::Win32::UI::Shell::ShellExecuteW;
@@ -24,6 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{HSTRING, Result, w};
 
 use crate::i18n::{tr, trf};
+use crate::config::MusicClosed;
 use crate::config::{self, ClockDate, Config, ConfigHolder, Dodge, FollowMode};
 use crate::events::{
     AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_FRAME, WM_APP_GPU_LOST, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
@@ -56,6 +58,8 @@ use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
 use crate::window::{foreground, overlay};
 
 /// How strong the highlight under the pointer is (alpha of the text colour).
+/// How far down from the top a finger finds the closed island (DIP).
+const TOUCH_CATCH: f32 = 30.0;
 const HOVER_ALPHA: u8 = 0x1C;
 
 const TIMER_COLLAPSE: usize = 1;
@@ -288,16 +292,24 @@ fn comes_to_front(size: SizeClass, game_holds_screen: bool) -> bool {
 enum LiveMiddle {
     Title,
     Clock,
+    Both,
     Empty,
 }
 
-/// The wider island shows the song; the narrow one the time, if chosen (#57).
-fn live_middle(size: SizeClass, clock: bool) -> LiveMiddle {
-    match (size, clock) {
+/// The wider island shows the song, or the time over it; the narrow one the
+/// time, if chosen (#57).
+fn live_middle(size: SizeClass, shows: MusicClosed) -> LiveMiddle {
+    match (size, shows) {
+        (SizeClass::Music, MusicClosed::Both) => LiveMiddle::Both,
         (SizeClass::Music, _) => LiveMiddle::Title,
-        (_, true) => LiveMiddle::Clock,
-        (_, false) => LiveMiddle::Empty,
+        (_, MusicClosed::Clock | MusicClosed::Both) => LiveMiddle::Clock,
+        _ => LiveMiddle::Empty,
     }
+}
+
+/// What the settings ask the closed island to show while music plays.
+fn closed_shows(cfg: &Config) -> MusicClosed {
+    cfg.music.closed.resolve(cfg.island.music_title, cfg.music.clock)
 }
 
 /// Between the cover and the moving bars: where the song's title goes.
@@ -955,7 +967,7 @@ impl App {
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
         let island = &self.cfg.current.island;
-        let wide_music = island.music_title || (self.cfg.current.music.lyrics && self.cfg.current.music.closed_lyrics);
+        let wide_music = matches!(closed_shows(&self.cfg.current), MusicClosed::Title | MusicClosed::Both) || (self.cfg.current.music.lyrics && self.cfg.current.music.closed_lyrics);
         rest_size(self.presence, self.is_live(), island.idle, island.music_line, wide_music)
     }
 
@@ -1081,10 +1093,17 @@ impl App {
             true
         } else if self.size.is_popup() {
             app_of_popup(self.popups.current(Self::now_ms())).is_none()
+        } else if self.cfg.current.general.touch {
+            // A finger must be able to take hold of it, seen or not.
+            !allows_island_action(self.paused, self.presence)
         } else {
             closed_click_through(self.cfg.current.island.open_on, false, self.idle_hidden())
         };
-        let region = (!through && self.size != SizeClass::Expanded).then(|| island_region(self.target_rect, self.window_rect));
+        let mut body = self.target_rect;
+        if self.cfg.current.general.touch && !self.size.is_popup() {
+            body.bottom = body.bottom.max(body.top + (TOUCH_CATCH * self.monitor.scale).round() as i32);
+        }
+        let region = (!through && self.size != SizeClass::Expanded).then(|| island_region(body, self.window_rect));
         overlay::set_click_through(hwnd, through);
         overlay::set_region(hwnd, region);
     }
@@ -1123,7 +1142,7 @@ impl App {
         let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
-        let clock_on = self.cfg.current.music.clock;
+        let shows = closed_shows(&self.cfg.current);
         let date = self.cfg.current.island.clock_date;
         let clock_scale = self.cfg.current.island.clock_scale();
         let panels = &mut self.panels;
@@ -1165,11 +1184,19 @@ impl App {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
-                        match live_middle(size, clock_on) {
+                        match live_middle(size, shows) {
                             LiveMiddle::Title => draw_live_title(p, live_title_area(full), l, &theme),
                             LiveMiddle::Clock => {
                                 let dot = panels.iter().find_map(|p| p.strip_indicator());
                                 draw_idle(p, live_title_area(full), &theme, date, dot, panels.iter().find_map(|p| p.countdown()), 1.0);
+                            }
+                            // The time, and the title under it.
+                            LiveMiddle::Both => {
+                                let area = live_title_area(full);
+                                let top = RectF { h: area.h * 0.55, ..area };
+                                draw_idle(p, top, &theme, date, None, None, 0.9);
+                                let st = TextStyle { size: 10.5, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
+                                p.text(&l.title, RectF { y: area.y + area.h * 0.52, h: area.h * 0.42, ..area }, &st);
                             }
                             LiveMiddle::Empty => {}
                         }
@@ -1324,7 +1351,7 @@ impl App {
     fn shows_clock(&self) -> bool {
         let live = self.panels.iter().any(|p| p.live().is_some());
         self.size == SizeClass::Idle
-            || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
+            || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && matches!(live_middle(self.size, closed_shows(&self.cfg.current)), LiveMiddle::Clock | LiveMiddle::Both))
     }
 
     /// Use the panel rate again as soon as the tab marker settles.
@@ -2019,6 +2046,11 @@ impl App {
             if inside {
                 self.held_until = None;
             }
+            // Down now, or pressed since the last look.
+            if self.stays_open() && unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON.0)) } as u16 & 0x8001 != 0 && !inside {
+                self.collapse();
+                return;
+            }
             if !inside && !self.collapse_pending && !held_open(self.held_until, now) && !self.panels[self.active].holds_open() {
                 self.schedule_collapse();
             }
@@ -2049,7 +2081,16 @@ impl App {
         }
     }
 
+    /// Whether the open island waits for a click elsewhere. A lifted finger
+    /// counts as the pointer leaving, so it does in touch mode too.
+    fn stays_open(&self) -> bool {
+        self.cfg.current.island.close == crate::config::IslandClose::Click || self.cfg.current.general.touch
+    }
+
     fn schedule_collapse(&mut self) {
+        if self.stays_open() {
+            return;
+        }
         self.collapse_pending = true;
         let delay = self.cfg.current.island.collapse_delay_ms;
         unsafe {
@@ -2258,6 +2299,11 @@ impl App {
                 }
                 self.on_foreground();
                 taskbar::on_foreground();
+                Some(LRESULT(0))
+            }
+            // A finger takes hold of the closed island: it is pulled open.
+            WM_LBUTTONDOWN if self.size != SizeClass::Expanded && !self.size.is_popup() && self.cfg.current.general.touch && touch::from_finger() => {
+                self.open_from_closed();
                 Some(LRESULT(0))
             }
             WM_LBUTTONDOWN if self.size == SizeClass::Expanded && self.grab_bar(lparam) => Some(LRESULT(0)),
@@ -2908,7 +2954,7 @@ fn solid_closed(on: bool, size: SizeClass) -> bool {
 /// `theme` with its tint as one solid colour.
 fn solid_of(theme: crate::config::Theme) -> crate::config::Theme {
     let crate::config::Rgba(r, g, b, _) = theme.tint;
-    crate::config::Theme { backdrop: crate::config::Backdrop::Solid, tint: crate::config::Rgba(r, g, b, 0xFF), ..theme }
+    crate::config::Theme { backdrop: crate::config::Backdrop::Solid, tint: crate::config::Rgba(r, g, b, 0xFF), tint2: theme.tint2.map(|c| crate::config::Rgba(c.0, c.1, c.2, 0xFF)), ..theme }
 }
 
 /// The thin line's glow: the music's colour, only when the island is asked
@@ -3100,10 +3146,10 @@ mod tests {
     #[test]
     fn the_middle_of_the_music_island_shows_the_title_the_clock_or_nothing() {
         // #57: with the title off, the clock may fill the empty middle.
-        assert_eq!(live_middle(SizeClass::Music, true), LiveMiddle::Title);
-        assert_eq!(live_middle(SizeClass::Music, false), LiveMiddle::Title);
-        assert_eq!(live_middle(SizeClass::Collapsed, true), LiveMiddle::Clock);
-        assert_eq!(live_middle(SizeClass::Collapsed, false), LiveMiddle::Empty);
+        assert_eq!(live_middle(SizeClass::Music, MusicClosed::Clock), LiveMiddle::Title);
+        assert_eq!(live_middle(SizeClass::Music, MusicClosed::Both), LiveMiddle::Both);
+        assert_eq!(live_middle(SizeClass::Collapsed, MusicClosed::Clock), LiveMiddle::Clock);
+        assert_eq!(live_middle(SizeClass::Collapsed, MusicClosed::Hide), LiveMiddle::Empty);
     }
 
     #[test]

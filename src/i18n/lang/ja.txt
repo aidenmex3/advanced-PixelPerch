@@ -664,8 +664,6 @@ Open network	オープン ネットワーク
 Clear sky	快晴
 Thin line while music plays	音楽再生中も細い線
 The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
-Song title on the closed island	閉じたアイランドに曲名を表示
-Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Windows go under the dock	ウィンドウをドックの下まで広げる
 With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
 Line on Show desktop	デスクトップの表示の線
@@ -785,7 +783,6 @@ App settings and uninstall	アプリの設定とアンインストール
 Back	戻る
 Best match	最も一致する結果
 Blur	ぼかし
-Blur {}%	ぼかし {}%
 Bottom colour	下の色
 Charging	充電中
 Circle	円
@@ -802,7 +799,6 @@ Grid	グリッド
 Hardware pane	ハードウェアパネル
 Hardware pane height	ハードウェアパネルの高さ
 Height	高さ
-How much shows through; 0 is solid	透け具合（0 は不透明）
 Hue	色相
 Icon shape	アイコンの形
 List	一覧
@@ -841,5 +837,38 @@ Top colour	上の色
 Unpin	ピン留めを外す
 Up time: {}	稼働時間: {}
 What you open often shows up here	よく開くものがここに表示されます
-Your own colours: the brush button in Start	好みの色: スタートの筆ボタン
 Mobility Center	モビリティ センター
+A finger pulls the island open and a tucked dock up	指でアイランドを開き、隠れたドックを引き出せます
+App volume	アプリの音量
+As Windows lays them out, or as a phone does	Windows 風またはスマホ風の配置
+Both	両方
+Click a tile to show or hide it; < > moves it.	タイルをクリックで表示/非表示、< > で移動
+Click elsewhere	外側をクリック
+Close dock panes	ドックのパネルを閉じる
+Close the open island	開いたアイランドを閉じる
+Colours behind the island, the dock and the panes	アイランド、ドック、パネルの背景色
+Dark mode	ダークモード
+Done	完了
+Edit	編集
+Frosts what is behind the island, the dock and the panes	アイランド、ドック、パネルの後ろをぼかします
+How solid the dock's panes are	ドックのパネルの不透明さ
+Nothing	なし
+Of the shortcuts in Start	スタートのショートカット
+On a click elsewhere, or when the pointer leaves them	外側をクリックするか、ポインターが離れたとき
+Opacity {}%	不透明度 {}%
+Pane opacity	パネルの不透明度
+Phone	スマホ
+Pointer leaves	ポインターが離れる
+Portrait	縦向き
+Quick settings style	クイック設定のスタイル
+Shortcut icon shape	ショートカットアイコンの形
+Shortcut icon size	ショートカットアイコンの大きさ
+Song title	曲名
+Spatial sound	立体音響
+The same as the top for one plain colour	上と同じにすると単色になります
+This screen can't be turned	この画面は回転できません
+Touch mode	タッチモード
+What the closed island shows beside the cover	閉じたアイランドがジャケットの横に表示する内容
+When the pointer leaves it, or only on a click elsewhere	ポインターが離れたとき、または外側クリックのみ
+While music plays	音楽の再生中
+Windows didn't change the spatial sound	Windows が立体音響を変更しませんでした

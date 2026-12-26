@@ -44,6 +44,16 @@ pub fn read() -> State {
     }
 }
 
+/// The body's corners, inside its wall.
+const INNER_RADIUS: f32 = 18.0;
+
+/// Where a rounded rectangle starts and ends on the upright line at `x`.
+fn column(r: RectF, radius: f32, x: f32) -> (f32, f32) {
+    let into = (r.x + radius - x).max(x - (r.x + r.w - radius)).clamp(0.0, radius);
+    let cut = radius - (radius * radius - into * into).sqrt();
+    (r.y + cut, r.y + r.h - cut)
+}
+
 /// `tick` counts up while the pane is open: it moves the liquid.
 pub fn draw(p: &mut Painter, area: RectF, tick: u32) {
     let st = read();
@@ -66,12 +76,14 @@ pub fn draw(p: &mut Painter, area: RectF, tick: u32) {
     let phase = tick as f32 * 0.18;
     let swell = if level >= 1.0 { 0.0 } else if st.charging { 6.0 } else { 3.0 };
     p.push_clip(inner);
-    let n = 48;
+    let n = 64;
     let w = inner.w / n as f32;
     for i in 0..n {
         let x = inner.x + i as f32 * w;
-        let top = surface + (i as f32 * 0.22 + phase).sin() * swell;
-        p.round_rect(RectF { x, y: top, w: w + 0.6, h: (inner.y + inner.h - top).max(0.0) }, 0.0, colour);
+        // Each column ends where the body's round corners do.
+        let (roof, floor) = column(inner, INNER_RADIUS, x + w / 2.0);
+        let top = (surface + (i as f32 * 0.22 + phase).sin() * swell).max(roof);
+        p.round_rect(RectF { x, y: top, w: w + 0.6, h: (floor - top).max(0.0) }, 0.0, colour);
     }
     if st.charging {
         // Bubbles rising.
@@ -115,5 +127,18 @@ mod tests {
     fn times_read_as_hours_and_minutes() {
         assert_eq!(hours(300), "5 min");
         assert_eq!(hours(3 * 3600 + 300), "3 h 05 min");
+    }
+}
+
+#[cfg(test)]
+mod shape_tests {
+    use super::*;
+
+    #[test]
+    fn the_liquid_follows_the_round_corners() {
+        let r = RectF { x: 0.0, y: 0.0, w: 100.0, h: 200.0 };
+        assert_eq!(column(r, 18.0, 50.0), (0.0, 200.0));
+        assert_eq!(column(r, 18.0, 0.0), (18.0, 182.0));
+        assert_eq!(column(r, 18.0, 100.0), (18.0, 182.0));
     }
 }

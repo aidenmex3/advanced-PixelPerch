@@ -75,6 +75,8 @@ struct State {
     /// The track the picture is for.
     art_key: Option<(String, String)>,
     art: Option<Arc<Vec<u8>>>,
+    /// The cover last read from a file of AIMP's, and the file.
+    cover: Option<(String, Option<Arc<Vec<u8>>>)>,
     /// The last track's picture: a browser gives it a little longer.
     art_before: Option<Arc<Vec<u8>>>,
     /// Late-art lookups made for this track, and whether one is on its way.
@@ -388,12 +390,12 @@ fn refresh(weak: &Weak<Shared>) {
         *shown = Shown { aimp: Some(t.window), duration_ms: t.duration_ms, ..Shown::default() };
         built = None;
     }
-    let snap = built.map(|(s, _)| s).or_else(|| {
-        other.map(|t| MediaSnapshot {
+    let mut snap = built.map(|(s, _)| s).or_else(|| {
+        other.as_ref().map(|t| MediaSnapshot {
             app_id: "AIMP.exe".into(),
-            title: t.title,
-            artist: t.artist,
-            album: t.album,
+            title: t.title.clone(),
+            artist: t.artist.clone(),
+            album: t.album.clone(),
             playing: t.playing,
             position_ms: t.position_ms,
             duration_ms: t.duration_ms,
@@ -405,6 +407,18 @@ fn refresh(weak: &Weak<Shared>) {
             players: 1,
         })
     });
+    // AIMP gives a file and no picture: the cover is read from there.
+    if let Some(s) = snap.as_mut()
+        && s.art.is_none()
+        && s.app_id.to_ascii_lowercase().contains("aimp")
+        && let Some(file) = other.map(|t| t.file).or_else(|| aimp::read().map(|t| t.file))
+    {
+        if st.cover.as_ref().is_none_or(|(f, _)| *f != file) {
+            let art = super::cover::of(&file).map(Arc::new);
+            st.cover = Some((file, art));
+        }
+        s.art = st.cover.as_ref().and_then(|(_, a)| a.clone());
+    }
     let retry = snap.is_some() && wants_art_retry(&mut st);
     let changed = st.last_sent.as_ref() != Some(&snap);
     if changed {

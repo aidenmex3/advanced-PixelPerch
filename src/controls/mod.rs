@@ -6,6 +6,7 @@ pub mod bluetooth;
 pub mod display;
 pub mod network;
 pub mod nightlight;
+pub mod modes;
 pub mod panel;
 pub mod privacy;
 pub mod project;

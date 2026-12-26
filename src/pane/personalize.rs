@@ -106,7 +106,7 @@ impl Personalize {
     fn slide(&mut self, knob: Knob, f: f32, done: bool) {
         let f = f.clamp(0.0, 1.0);
         match knob {
-            Knob::Blur => self.cfg.blur = (f * 100.0).round(),
+            Knob::Blur => self.cfg.opacity = (f * 100.0).round().max(crate::config::OPACITY_MIN),
             Knob::Height => self.cfg.hardware_height = (HEIGHTS.0 + f * (HEIGHTS.1 - HEIGHTS.0)).round(),
             Knob::Hue => self.hsv.0 = f * 0.999,
             Knob::Strength => self.hsv.1 = f,
@@ -128,7 +128,7 @@ impl Personalize {
             return;
         }
         match knob {
-            Knob::Blur => save("blur", &format!("{}", self.cfg.blur)),
+            Knob::Blur => save("opacity", &format!("{}", self.cfg.opacity)),
             Knob::Height => save("hardware_height", &format!("{}", self.cfg.hardware_height)),
             _ if self.which == Which::Accent => save_text("accent", &self.cfg.accent),
             _ => {
@@ -219,8 +219,8 @@ impl Panel for Personalize {
         }
         Self::pills(p, line(y, 26.0), &[(tr("Theme's own accent"), self.cfg.accent.is_empty(), LookAction::ResetAccent)], hits);
         y += 36.0;
-        let blur = trf("Blur {}%", &[&format!("{}", self.cfg.blur)]);
-        Self::knob(p, line(y, 26.0), &blur, self.cfg.blur / 100.0, Knob::Blur, hits);
+        let solid = trf("Opacity {}%", &[&format!("{}", self.cfg.opacity)]);
+        Self::knob(p, line(y, 26.0), &solid, self.cfg.opacity / 100.0, Knob::Blur, hits);
         y += 36.0;
         head(p, y, tr("Start layout"));
         y += 26.0;

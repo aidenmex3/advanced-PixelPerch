@@ -503,9 +503,7 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Liê
 That picture couldn't be written	Không thể ghi ảnh đó
 That time is over	Thời điểm đó đã qua
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
-Song title on the closed island	Tên bài hát trên đảo khi đóng
 Themes without an accent of their own use it, and follow when it changes	Giao diện không có màu nhấn riêng sẽ dùng màu này và đổi theo khi nó thay đổi
-Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
 The link didn't answer: check the internet connection, or copy it again.	Liên kết không phản hồi: hãy kiểm tra kết nối internet, hoặc sao chép lại.
@@ -785,7 +783,6 @@ App settings and uninstall	Cài đặt và gỡ ứng dụng
 Back	Quay lại
 Best match	Kết quả phù hợp nhất
 Blur	Làm mờ
-Blur {}%	Làm mờ {}%
 Bottom colour	Màu dưới
 Charging	Đang sạc
 Circle	Tròn
@@ -802,7 +799,6 @@ Grid	Lưới
 Hardware pane	Ngăn phần cứng
 Hardware pane height	Chiều cao ngăn phần cứng
 Height	Chiều cao
-How much shows through; 0 is solid	Mức nhìn xuyên; 0 là đặc
 Hue	Sắc màu
 Icon shape	Hình dạng biểu tượng
 List	Danh sách
@@ -841,5 +837,38 @@ Top colour	Màu trên
 Unpin	Bỏ ghim
 Up time: {}	Thời gian hoạt động: {}
 What you open often shows up here	Những gì bạn hay mở sẽ hiện ở đây
-Your own colours: the brush button in Start	Màu của riêng bạn: nút cọ trong Start
 Mobility Center	Trung tâm Di động
+A finger pulls the island open and a tucked dock up	Ngón tay mở đảo và kéo dock đang ẩn lên
+App volume	Âm lượng ứng dụng
+As Windows lays them out, or as a phone does	Bố trí kiểu Windows hoặc kiểu điện thoại
+Both	Cả hai
+Click a tile to show or hide it; < > moves it.	Nhấp ô để hiện hoặc ẩn; < > để di chuyển.
+Click elsewhere	Nhấp chỗ khác
+Close dock panes	Đóng khung của dock
+Close the open island	Đóng đảo đang mở
+Colours behind the island, the dock and the panes	Màu nền của đảo, dock và khung
+Dark mode	Chế độ tối
+Done	Xong
+Edit	Sửa
+Frosts what is behind the island, the dock and the panes	Làm mờ phần phía sau đảo, dock và khung
+How solid the dock's panes are	Độ đặc của các khung dock
+Nothing	Không có gì
+Of the shortcuts in Start	Của lối tắt trong Start
+On a click elsewhere, or when the pointer leaves them	Khi nhấp chỗ khác hoặc con trỏ rời đi
+Opacity {}%	Độ đục {}%
+Pane opacity	Độ đục của khung
+Phone	Điện thoại
+Pointer leaves	Con trỏ rời đi
+Portrait	Dọc
+Quick settings style	Kiểu cài đặt nhanh
+Shortcut icon shape	Hình dạng biểu tượng lối tắt
+Shortcut icon size	Cỡ biểu tượng lối tắt
+Song title	Tên bài hát
+Spatial sound	Âm thanh không gian
+The same as the top for one plain colour	Giống màu trên để có một màu trơn
+This screen can't be turned	Không xoay được màn hình này
+Touch mode	Chế độ cảm ứng
+What the closed island shows beside the cover	Nội dung đảo đóng hiện cạnh ảnh bìa
+When the pointer leaves it, or only on a click elsewhere	Khi con trỏ rời đi, hoặc chỉ khi nhấp chỗ khác
+While music plays	Khi đang phát nhạc
+Windows didn't change the spatial sound	Windows không đổi âm thanh không gian

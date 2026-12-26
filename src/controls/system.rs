@@ -6,6 +6,9 @@ use std::ffi::c_void;
 use std::sync::Once;
 use std::sync::atomic::{AtomicI32, Ordering};
 
+use std::os::windows::process::CommandExt;
+
+use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::System::Power::{
     DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, GetSystemPowerStatus, POWERBROADCAST_SETTING, PowerSettingRegisterNotification, SYSTEM_POWER_STATUS,
@@ -124,7 +127,16 @@ fn watch_saver_status() {
 /// Energy saver's live status (WinRT's PowerManager can report a stale one).
 pub fn energy_saver() -> Option<bool> {
     watch_saver_status();
-    saver_on(SAVER_STATUS.load(Ordering::Relaxed))
+    saver_on(SAVER_STATUS.load(Ordering::Relaxed)).or_else(saver_from_power_status)
+}
+
+/// Windows that never reports the saver's state still says in the power
+/// status whether it is saving; only a PC with a battery has one.
+fn saver_from_power_status() -> Option<bool> {
+    let mut s = SYSTEM_POWER_STATUS::default();
+    unsafe { GetSystemPowerStatus(&mut s) }.ok()?;
+    battery_from(s.BatteryFlag, s.BatteryLifePercent, s.ACLineStatus)?;
+    Some(s.SystemStatusFlag == 1)
 }
 
 #[link(name = "ntdll", kind = "raw-dylib")]
@@ -143,6 +155,18 @@ pub fn publish_wnf(name: u64, data: &[u8]) -> Result<(), String> {
 /// Turns Energy saver on or off the way Windows' Settings switch does.
 pub fn set_energy_saver(on: bool) -> Result<(), String> {
     publish_wnf(WNF_ENERGY_SAVER_OVERRIDE, &saver_override(on).to_le_bytes())
+}
+
+/// For builds without the Energy saver switch: battery saver starting at a
+/// full battery is battery saver on. It only engages on battery.
+pub fn saver_threshold(on: bool) -> Result<(), String> {
+    let exe = system32("powercfg.exe").ok_or(k!("Windows' folder wasn't found"))?;
+    let run = |args: &[&str]| {
+        let done = std::process::Command::new(&exe).args(args).creation_flags(CREATE_NO_WINDOW.0).status().map_err(|e| e.to_string())?;
+        if done.success() { Ok(()) } else { Err(crate::i18n::tr("Windows refused the change").to_string()) }
+    };
+    run(&["/setdcvalueindex", "SCHEME_CURRENT", "SUB_ENERGYSAVER", "ESBATTTHRESHOLD", if on { "100" } else { "20" }])?;
+    run(&["/setactive", "SCHEME_CURRENT"])
 }
 
 fn pids_of(exe: &str, procs: &mut ProcReader) -> Vec<u32> {
