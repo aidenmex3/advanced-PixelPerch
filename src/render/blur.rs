@@ -95,7 +95,6 @@ impl IGraphicsEffectD2D1Interop_Impl for Blur_Impl {
 pub fn blurred(c: &Compositor, behind: &CompositionBrush, strength: f32) -> Result<CompositionBrush> {
     let source: IGraphicsEffectSource = CompositionEffectSourceParameter::Create(&HSTRING::from(SOURCE))?.cast()?;
     let effect: IGraphicsEffect = Blur { source: Held(source), spread: spread(strength) }.into();
-    eprintln!("TRACE factory");
     let brush = c.CreateEffectFactory(&effect)?.CreateBrush()?;
     eprintln!("TRACE step");
     brush.SetSourceParameter(&HSTRING::from(SOURCE), behind)?;
