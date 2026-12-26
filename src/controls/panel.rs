@@ -1663,6 +1663,40 @@ mod tests {
         crate::ui::painter::shot::tab(PanelId::Controls, |p, area, hits| c.draw(p, area, hits));
     }
 
+    #[test]
+    fn picture_new_panes() {
+        let fake = || ControlsState {
+            volume: Some((0.62, false)),
+            brightness: Some(0.45),
+            wifi: Some(true),
+            bluetooth: Some(true),
+            airplane: Some(false),
+            energy_saver: Some(true),
+            night_light: Some(false),
+            hotspot: Some(false),
+            nearby: Some(false),
+            dark: Some(true),
+            portrait: Some(false),
+            battery: Some((64, false)),
+            outputs: vec![crate::controls::audio::Output { id: String::new(), name: "Speakers".into(), default: true }],
+            ..state()
+        };
+        for (name, phone, editing) in [("pane-windows", false, false), ("pane-phone", true, false), ("pane-edit", false, true)] {
+            let mut c = ControlsPanel::new();
+            (c.tall, c.phone, c.editing, c.columns) = (true, phone, editing, 4);
+            c.state = Some(fake());
+            let mut hits = Vec::new();
+            crate::ui::painter::shot::take(name, 400, 700, |p| c.draw(p, RectF { x: 0.0, y: 0.0, w: 400.0, h: 700.0 }, &mut hits));
+        }
+        let mut c = ControlsPanel::new();
+        c.state = Some(fake());
+        let mut hits = Vec::new();
+        crate::ui::painter::shot::take("island", 576, 200, |p| c.draw(p, RectF { x: 8.0, y: 8.0, w: 560.0, h: 184.0 }, &mut hits));
+        c.editing = true;
+        crate::ui::painter::shot::take("island-edit", 576, 230, |p| c.draw(p, RectF { x: 8.0, y: 8.0, w: 560.0, h: 214.0 }, &mut hits));
+        crate::ui::painter::shot::take("battery", 440, 260, |p| crate::pane::battery::draw(p, RectF { x: 0.0, y: 0.0, w: 440.0, h: 260.0 }, 7));
+    }
+
     /// A desktop PC on a cable: no radios, battery, microphone or brightness.
     #[test]
     fn a_pc_without_any_of_it_shows_grey_tiles_that_do_nothing() {

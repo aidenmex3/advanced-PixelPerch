@@ -7,7 +7,7 @@ on:
     branches: [ci/windows-tests]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -41,5 +41,12 @@ jobs:
               cargo test the_compositor_takes_the_blur -- --nocapture > blur.log 2>&1
               tail -n 40 blur.log | report error "Blur trace"
             fi
+          fi
+          if [ "${{ matrix.ref }}" != main ]; then
+            mkdir -p shots pictures-ci
+            NP_SHOTS="$PWD/shots" cargo test picture_new_panes
+            python .github/topng.py
+            git config user.name ci && git config user.email ci@users.noreply.github.com
+            git add pictures-ci && git commit -qm "ci: pictures of the panes [skip ci]" && git push -q origin HEAD:ci/windows-tests
           fi
           exit $code
